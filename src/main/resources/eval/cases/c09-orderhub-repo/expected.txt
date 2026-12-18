@@ -1,0 +1,11 @@
+R7 | JdbcOrderRepository.java | searchByCustomer
+R6 | JdbcOrderRepository.java | searchByCustomer
+R6 | JdbcOrderRepository.java | exportSnapshot
+R4 | InventoryService.java | reserve
+R1 | PricingService.java | computeFee
+R3 | PricingService.java | averageUnitPrice
+R2 | PricingService.java | firstTier
+R8 | OrderService.java | stateLabel
+R5 | RuleLoader.java | loadRule
+R9 | TagMatcher.java | filterTag
+R7 | OrderController.java | authHeader

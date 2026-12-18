@@ -1,0 +1,5 @@
+R1 | AppointmentBook.java | reserveWalkIn
+R4 | AppointmentBook.java | bookSlot
+R2 | Waitlist.java | firstOnList
+R3 | BillingSummary.java | avgPerVisit
+R5 | EnvLoader.java | readSecret

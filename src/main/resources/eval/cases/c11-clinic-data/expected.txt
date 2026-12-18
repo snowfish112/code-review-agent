@@ -1,0 +1,6 @@
+R6 | RecordExporter.java | dumpCsv
+R8 | RecordExporter.java | statusLabel
+R7 | JdbcVisitRepository.java | findByPatient
+R6 | JdbcVisitRepository.java | findByPatient
+R7 | ClinicApi.java | signRequest
+R9 | TextTools.java | matchTags

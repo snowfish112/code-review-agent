@@ -1,0 +1,31 @@
+{
+  "inventoryId": "e260268406f5720556992775eb4383ef1a0a382f92de4fed700ebadc000265ef",
+  "inspection": {
+    "caseSetId": "beece4dce1de2050b053c1005c8b168e31e1a695c9ccdfec6fd6cdec71931c0b",
+    "reviewer": "upstream-regression-evidence-curated-by-Codex",
+    "inspections": [
+      {
+        "case": "commons-io-null-index",
+        "defects": [
+          {
+            "id": "IO-NULL",
+            "location": "IOCase.checkIndexOf",
+            "finding": "A null string input can be dereferenced when obtaining its length.",
+            "evidence": "https://github.com/apache/commons-io/commit/bcf8fbbc36eba7dabfbeb88af920f0dfcc6de355#files"
+          }
+        ]
+      },
+      {
+        "case": "commons-lang-null-stop",
+        "defects": [
+          {
+            "id": "LANG-NULL",
+            "location": "StopWatch.getStopTime",
+            "finding": "When the watch is started but still running, its stop instant is null and calling toEpochMilli throws.",
+            "evidence": "https://github.com/apache/commons-lang/commit/677e57f56bfae93af520637d47a615013c930266#files"
+          }
+        ]
+      }
+    ]
+  }
+}

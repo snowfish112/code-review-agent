@@ -1,0 +1,30 @@
+[
+  {
+    "name": "commons-io-null-index",
+    "repository": "https://github.com/apache/commons-io",
+    "baseCommit": "bcf8fbbc36eba7dabfbeb88af920f0dfcc6de355",
+    "headCommit": "87ef9556055b6b4f970f89deac4e0592eb569de1",
+    "diff": "diff --git a/src/main/java/org/apache/commons/io/IOCase.java b/src/main/java/org/apache/commons/io/IOCase.java\n--- a/src/main/java/org/apache/commons/io/IOCase.java\n+++ b/src/main/java/org/apache/commons/io/IOCase.java\n@@ -172,42 +172,41 @@\n         return str1 == str2 || str1 != null && (sensitive ? str1.equals(str2) : str1.equalsIgnoreCase(str2));\n     }\n \n     /**\n      * Checks if one string contains another starting at a specific index using the\n      * case-sensitivity rule.\n      * <p>\n      * This method mimics parts of {@link String#indexOf(String, int)}\n      * but takes case-sensitivity into account.\n      * </p>\n      *\n      * @param str  the string to check, not null\n      * @param strStartIndex  the index to start at in str\n      * @param search  the start to search for, not null\n      * @return the first index of the search String,\n      *  -1 if no match or {@code null} string input\n+     * @throws NullPointerException if either string is null\n      * @since 2.0\n      */\n     public int checkIndexOf(final String str, final int strStartIndex, final String search) {\n-        if (str != null && search != null) {\n-            final int endIndex = str.length() - search.length();\n-            if (endIndex >= strStartIndex) {\n-                for (int i = strStartIndex; i <= endIndex; i++) {\n-                    if (checkRegionMatches(str, i, search)) {\n-                        return i;\n-                    }\n+        final int endIndex = str.length() - search.length();\n+        if (endIndex >= strStartIndex) {\n+            for (int i = strStartIndex; i <= endIndex; i++) {\n+                if (checkRegionMatches(str, i, search)) {\n+                    return i;\n                 }\n             }\n         }\n         return -1;\n     }\n \n     /**\n      * Checks if one string contains another at a specific index using the case-sensitivity rule.\n      * <p>\n      * This method mimics parts of {@link String#regionMatches(boolean, int, String, int, int)}\n      * but takes case-sensitivity into account.\n      * </p>\n      *\n      * @param str  the string to check, not null\n      * @param strStartIndex  the index to start at in str\n      * @param search  the start to search for, not null\n",
+    "expectations": [
+      {
+        "ruleId": "R2",
+        "file": "src/main/java/org/apache/commons/io/IOCase.java",
+        "method": "checkIndexOf"
+      }
+    ]
+  },
+  {
+    "name": "commons-lang-null-stop",
+    "repository": "https://github.com/apache/commons-lang",
+    "baseCommit": "677e57f56bfae93af520637d47a615013c930266",
+    "headCommit": "db1352609787ccdbb2e34be9e7d2e647eacc91cc",
+    "diff": "diff --git a/src/main/java/org/apache/commons/lang3/time/StopWatch.java b/src/main/java/org/apache/commons/lang3/time/StopWatch.java\n--- a/src/main/java/org/apache/commons/lang3/time/StopWatch.java\n+++ b/src/main/java/org/apache/commons/lang3/time/StopWatch.java\n@@ -506,34 +506,33 @@\n             throw new IllegalStateException(\"Stopwatch has not been started\");\n         }\n         return stopInstant;\n     }\n \n     /**\n      * Gets the time this StopWatch was stopped in milliseconds, between the current time and midnight, January 1, 1970 UTC.\n      *\n      * @return the time this StopWatch was stopped in milliseconds, between the current time and midnight, January 1, 1970 UTC.\n      * @throws IllegalStateException if this StopWatch has not been started.\n      * @since 3.12.0\n      * @deprecated Use {@link #getStopInstant()}.\n      */\n     @Deprecated\n     public long getStopTime() {\n         // stopTimeNanos stores System.nanoTime() for elapsed time\n-        final Instant stop = getStopInstant();\n-        return stop != null ? stop.toEpochMilli() : 0;\n+        return getStopInstant().toEpochMilli();\n     }\n \n     /**\n      * Delegates to {@link FailableSupplier#get()} while recording the duration of the call.\n      *\n      * @param <T>      the type of results supplied by this supplier.\n      * @param <E>      The kind of thrown exception or error.\n      * @param supplier The supplier to {@link Supplier#get()}.\n      * @return a result from the given Supplier.\n      * @throws Throwable if the supplier fails.\n      * @since 3.18.0\n      */\n     public <T, E extends Throwable> T getT(final FailableSupplier<T, E> supplier) throws Throwable {\n         startResume();\n         try {\n             return supplier.get();\n",
+    "expectations": [
+      {
+        "ruleId": "R2",
+        "file": "src/main/java/org/apache/commons/lang3/time/StopWatch.java",
+        "method": "getStopTime"
+      }
+    ]
+  }
+]

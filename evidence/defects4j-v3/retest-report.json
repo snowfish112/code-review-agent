@@ -1,0 +1,1099 @@
+{
+  "timestamp" : "2026-12-17T09:08:04.838162300Z",
+  "groupFilter" : "external",
+  "model" : "qwen2.5-coder:7b",
+  "temperature" : 0.8,
+  "requestOptions" : {
+    "numCtx" : 4096,
+    "format" : "json",
+    "keepAlive" : "10m"
+  },
+  "promptHash" : "d555bdfc2d188210",
+  "corePromptTemplateHash" : "d555bdfc2d188210",
+  "workingTreeStatus" : "dirty",
+  "gitCommit" : "0c41b24bf181",
+  "caseSetVersion" : "a17fef13d4fb4cec",
+  "scoringVersion" : "location-fields-v2",
+  "cases" : [ {
+    "case" : "diagnostic-csv-4",
+    "group" : "external",
+    "source" : {
+      "headCommit" : "2b5f84ede12cfadd7946ffb07a56709b8322a02f",
+      "repository" : "https://github.com/apache/commons-csv",
+      "baseCommit" : "22601f647f2ce9a05fa4ce20ea356492c670940c"
+    },
+    "diff" : "diff --git a/src/main/java/org/apache/commons/csv/CSVParser.java b/src/main/java/org/apache/commons/csv/CSVParser.java\nindex e97a364..9d56f1a 100644\n--- a/src/main/java/org/apache/commons/csv/CSVParser.java\n+++ b/src/main/java/org/apache/commons/csv/CSVParser.java\n@@ -285,7 +285,7 @@ public final class CSVParser implements Iterable<CSVRecord>, Closeable {\n      * @return a copy of the header map that iterates in column order.\n      */\n     public Map<String, Integer> getHeaderMap() {\n-        return this.headerMap == null ? null : new LinkedHashMap<String, Integer>(this.headerMap);\n+        return new LinkedHashMap<String, Integer>(this.headerMap);\n     }\n \n     /**\n",
+    "diffLines" : 13,
+    "methodCount" : 0,
+    "elapsedMs" : 16313,
+    "tokenUsage" : {
+      "calls" : 2,
+      "promptTokens" : 1332,
+      "completionTokens" : 116,
+      "totalTokens" : 1448,
+      "details" : [ {
+        "kind" : "主调用",
+        "target" : "",
+        "promptTokens" : 626,
+        "completionTokens" : 61,
+        "totalTokens" : 687,
+        "elapsedMs" : 7686,
+        "estimatedPromptTokens" : 771,
+        "promptEstimateError" : -145,
+        "contextWindow" : 4096,
+        "contextLimitSuspected" : false
+      }, {
+        "kind" : "定向补问",
+        "target" : "getHeaderMap·R2",
+        "promptTokens" : 706,
+        "completionTokens" : 55,
+        "totalTokens" : 761,
+        "elapsedMs" : 8517,
+        "estimatedPromptTokens" : 892,
+        "promptEstimateError" : -186,
+        "contextWindow" : 4096,
+        "contextLimitSuspected" : false
+      } ]
+    },
+    "expectedCount" : 1,
+    "hits" : 0,
+    "softHits" : 0,
+    "partialHits" : 0,
+    "falsePositives" : 0,
+    "missed" : [ "R2 src/main/java/org/apache/commons/csv/CSVParser.java getHeaderMap" ],
+    "unverifiedCount" : 0,
+    "rejectedCount" : 1,
+    "expectations" : [ {
+      "ruleId" : "R2",
+      "file" : "src/main/java/org/apache/commons/csv/CSVParser.java",
+      "method" : "getHeaderMap"
+    } ],
+    "itemScores" : [ {
+      "item" : {
+        "section" : "×",
+        "ruleId" : "R2",
+        "text" : "[R2][P0] 文件:CSVParser.java | 方法:getHeaderMap | 返回空集合或null可能导致空指针异常 | 在返回前检查headerMap是否为null，如果是则返回空的LinkedHashMap   -- 规则 R2（缺少空/长度保护的索引访问）在方法 getHeaderMap 内没有对应形态",
+        "source" : "model"
+      },
+      "expectation" : null,
+      "outcome" : "rejected",
+      "matchMode" : "none"
+    } ],
+    "deterministicHits" : 0,
+    "modelHits" : 0,
+    "report" : "▸ 规则定向补问 1 个（有待核对的规则形态或保护逻辑变更）：[getHeaderMap·R2]。\n× 已拒绝 1 条（未通过确定性校验：引用实体不存在，或规则与所指方法的代码形态不匹配；逐条理由见下行，请勿采信，严重度 P0×1）\n[R2][P0] 文件:CSVParser.java | 方法:getHeaderMap | 返回空集合或null可能导致空指针异常 | 在返回前检查headerMap是否为null，如果是则返回空的LinkedHashMap   -- 规则 R2（缺少空/长度保护的索引访问）在方法 getHeaderMap 内没有对应形态\n\n（全部意见未通过核验，本轮评审结果不可信，建议重试或人工评审）\n▸ 能力边界：确定性校验只核实代码实体存在性与规则形态，不核实意见结论的真伪；「位置命中」不等于「问题被说对」，已核实意见仍需逐条人工判断。\n■ 规则命中累计: R2×4 R1×1 R7×1\n▸ 模型调用与 token：共 2 次（主调用 1 次 / 定向补问 1 次）；prompt 1332 + completion 116 = 1448 token。"
+  }, {
+    "case" : "diagnostic-csv-4-fixed",
+    "group" : "external",
+    "source" : {
+      "headCommit" : "22601f647f2ce9a05fa4ce20ea356492c670940c",
+      "repository" : "https://github.com/apache/commons-csv",
+      "baseCommit" : "2b5f84ede12cfadd7946ffb07a56709b8322a02f"
+    },
+    "diff" : "diff --git a/src/main/java/org/apache/commons/csv/CSVParser.java b/src/main/java/org/apache/commons/csv/CSVParser.java\nindex 9d56f1a..e97a364 100644\n--- a/src/main/java/org/apache/commons/csv/CSVParser.java\n+++ b/src/main/java/org/apache/commons/csv/CSVParser.java\n@@ -285,7 +285,7 @@ public final class CSVParser implements Iterable<CSVRecord>, Closeable {\n      * @return a copy of the header map that iterates in column order.\n      */\n     public Map<String, Integer> getHeaderMap() {\n+        return this.headerMap == null ? null : new LinkedHashMap<String, Integer>(this.headerMap);\n-        return new LinkedHashMap<String, Integer>(this.headerMap);\n     }\n \n     /**\n",
+    "diffLines" : 13,
+    "methodCount" : 0,
+    "elapsedMs" : 10873,
+    "tokenUsage" : {
+      "calls" : 1,
+      "promptTokens" : 627,
+      "completionTokens" : 89,
+      "totalTokens" : 716,
+      "details" : [ {
+        "kind" : "主调用",
+        "target" : "",
+        "promptTokens" : 627,
+        "completionTokens" : 89,
+        "totalTokens" : 716,
+        "elapsedMs" : 10855,
+        "estimatedPromptTokens" : 771,
+        "promptEstimateError" : -144,
+        "contextWindow" : 4096,
+        "contextLimitSuspected" : false
+      } ]
+    },
+    "expectedCount" : 0,
+    "hits" : 0,
+    "softHits" : 0,
+    "partialHits" : 0,
+    "falsePositives" : 0,
+    "missed" : [ ],
+    "unverifiedCount" : 0,
+    "rejectedCount" : 1,
+    "expectations" : [ ],
+    "itemScores" : [ {
+      "item" : {
+        "section" : "×",
+        "ruleId" : "R2",
+        "text" : "[R2][P0] 文件:CSVParser.java | 方法:getHeaderMap | 检查空值时，返回值可能为null，没有处理空值的情况。 | 添加空值检查，确保返回值不为null。   -- 规则 R2（缺少空/长度保护的索引访问）在方法 getHeaderMap 内没有对应形态",
+        "source" : "model"
+      },
+      "expectation" : null,
+      "outcome" : "rejected",
+      "matchMode" : "none"
+    } ],
+    "deterministicHits" : 0,
+    "modelHits" : 0,
+    "report" : "× 已拒绝 1 条（未通过确定性校验：引用实体不存在，或规则与所指方法的代码形态不匹配；逐条理由见下行，请勿采信，严重度 P0×1）\n[R2][P0] 文件:CSVParser.java | 方法:getHeaderMap | 检查空值时，返回值可能为null，没有处理空值的情况。 | 添加空值检查，确保返回值不为null。   -- 规则 R2（缺少空/长度保护的索引访问）在方法 getHeaderMap 内没有对应形态\n\n（全部意见未通过核验，本轮评审结果不可信，建议重试或人工评审）\n▸ 能力边界：确定性校验只核实代码实体存在性与规则形态，不核实意见结论的真伪；「位置命中」不等于「问题被说对」，已核实意见仍需逐条人工判断。\n■ 规则命中累计: R2×5 R1×1 R7×1\n▸ 模型调用与 token：共 1 次（主调用 1 次）；prompt 627 + completion 89 = 716 token。"
+  }, {
+    "case" : "diagnostic-csv-6",
+    "group" : "external",
+    "source" : {
+      "headCommit" : "a84668e0eafc96b88fe133cf4225a586986a5255",
+      "repository" : "https://github.com/apache/commons-csv",
+      "baseCommit" : "9f03b06a1ec8cb2cb64aec6068d2a6c1f663fbc9"
+    },
+    "diff" : "diff --git a/src/main/java/org/apache/commons/csv/CSVRecord.java b/src/main/java/org/apache/commons/csv/CSVRecord.java\nindex ae7762d..7380d9f 100644\n--- a/src/main/java/org/apache/commons/csv/CSVRecord.java\n+++ b/src/main/java/org/apache/commons/csv/CSVRecord.java\n@@ -179,9 +179,7 @@ public final class CSVRecord implements Serializable, Iterable<String> {\n     <M extends Map<String, String>> M putIn(final M map) {\n         for (final Entry<String, Integer> entry : mapping.entrySet()) {\n             final int col = entry.getValue().intValue();\n-            if (col < values.length) {\n                 map.put(entry.getKey(), values[col]);\n-            }\n         }\n         return map;\n     }\n",
+    "diffLines" : 14,
+    "methodCount" : 0,
+    "elapsedMs" : 18348,
+    "tokenUsage" : {
+      "calls" : 2,
+      "promptTokens" : 1326,
+      "completionTokens" : 145,
+      "totalTokens" : 1471,
+      "details" : [ {
+        "kind" : "主调用",
+        "target" : "",
+        "promptTokens" : 624,
+        "completionTokens" : 78,
+        "totalTokens" : 702,
+        "elapsedMs" : 8749,
+        "estimatedPromptTokens" : 778,
+        "promptEstimateError" : -154,
+        "contextWindow" : 4096,
+        "contextLimitSuspected" : false
+      }, {
+        "kind" : "定向补问",
+        "target" : "putIn·R2",
+        "promptTokens" : 702,
+        "completionTokens" : 67,
+        "totalTokens" : 769,
+        "elapsedMs" : 9578,
+        "estimatedPromptTokens" : 895,
+        "promptEstimateError" : -193,
+        "contextWindow" : 4096,
+        "contextLimitSuspected" : false
+      } ]
+    },
+    "expectedCount" : 1,
+    "hits" : 1,
+    "softHits" : 0,
+    "partialHits" : 0,
+    "falsePositives" : 0,
+    "missed" : [ ],
+    "unverifiedCount" : 0,
+    "rejectedCount" : 1,
+    "expectations" : [ {
+      "ruleId" : "R2",
+      "file" : "src/main/java/org/apache/commons/csv/CSVRecord.java",
+      "method" : "putIn"
+    } ],
+    "itemScores" : [ {
+      "item" : {
+        "section" : "√",
+        "ruleId" : "R2",
+        "text" : "[R2][P0] 文件:CSVRecord.java | 方法:putIn | 未检查映射（mapping）是否为空或值（values）是否为null或越界 | 添加检查逻辑，确保映射不为空且值数组长度足够",
+        "source" : "model"
+      },
+      "expectation" : {
+        "ruleId" : "R2",
+        "file" : "src/main/java/org/apache/commons/csv/CSVRecord.java",
+        "method" : "putIn"
+      },
+      "outcome" : "hit",
+      "matchMode" : "strictFields"
+    }, {
+      "item" : {
+        "section" : "×",
+        "ruleId" : "R1",
+        "text" : "[R1][P0] 文件:src/main/java/org/apache/commons/csv/CSVRecord.java | 方法:putIn | 在循环内没有对 `col` 进行有效性检查，可能会导致数组越界。 | 在循环内添加 `if (col < values.length)` 检查。   -- 规则 R1（条件里误用赋值(=当==)或同行多算术运算符(优先级/截断)）在方法 putIn 内没有对应形态",
+        "source" : "model"
+      },
+      "expectation" : null,
+      "outcome" : "rejected",
+      "matchMode" : "none"
+    } ],
+    "deterministicHits" : 0,
+    "modelHits" : 1,
+    "report" : "▸ 规则定向补问 1 个（有待核对的规则形态或保护逻辑变更）：[putIn·R2]。\n√ 已核实 1 条（已核实引用的代码实体存在、且规则形态与所指方法匹配；不核实意见结论是否说对，仍需人工判断，严重度 P0×1）\n[R2][P0] 文件:CSVRecord.java | 方法:putIn | 未检查映射（mapping）是否为空或值（values）是否为null或越界 | 添加检查逻辑，确保映射不为空且值数组长度足够\n\n× 已拒绝 1 条（未通过确定性校验：引用实体不存在，或规则与所指方法的代码形态不匹配；逐条理由见下行，请勿采信，严重度 P0×1）\n[R1][P0] 文件:src/main/java/org/apache/commons/csv/CSVRecord.java | 方法:putIn | 在循环内没有对 `col` 进行有效性检查，可能会导致数组越界。 | 在循环内添加 `if (col < values.length)` 检查。   -- 规则 R1（条件里误用赋值(=当==)或同行多算术运算符(优先级/截断)）在方法 putIn 内没有对应形态\n\n▸ 能力边界：确定性校验只核实代码实体存在性与规则形态，不核实意见结论的真伪；「位置命中」不等于「问题被说对」，已核实意见仍需逐条人工判断。\n■ 规则命中累计: R2×6 R1×2 R7×1\n▸ 模型调用与 token：共 2 次（主调用 1 次 / 定向补问 1 次）；prompt 1326 + completion 145 = 1471 token。"
+  }, {
+    "case" : "diagnostic-csv-6-fixed",
+    "group" : "external",
+    "source" : {
+      "headCommit" : "9f03b06a1ec8cb2cb64aec6068d2a6c1f663fbc9",
+      "repository" : "https://github.com/apache/commons-csv",
+      "baseCommit" : "a84668e0eafc96b88fe133cf4225a586986a5255"
+    },
+    "diff" : "diff --git a/src/main/java/org/apache/commons/csv/CSVRecord.java b/src/main/java/org/apache/commons/csv/CSVRecord.java\nindex 7380d9f..ae7762d 100644\n--- a/src/main/java/org/apache/commons/csv/CSVRecord.java\n+++ b/src/main/java/org/apache/commons/csv/CSVRecord.java\n@@ -179,7 +179,9 @@ public final class CSVRecord implements Serializable, Iterable<String> {\n     <M extends Map<String, String>> M putIn(final M map) {\n         for (final Entry<String, Integer> entry : mapping.entrySet()) {\n             final int col = entry.getValue().intValue();\n+            if (col < values.length) {\n                 map.put(entry.getKey(), values[col]);\n+            }\n         }\n         return map;\n     }\n",
+    "diffLines" : 14,
+    "methodCount" : 0,
+    "elapsedMs" : 21154,
+    "tokenUsage" : {
+      "calls" : 1,
+      "promptTokens" : 625,
+      "completionTokens" : 70,
+      "totalTokens" : 695,
+      "details" : [ {
+        "kind" : "主调用",
+        "target" : "",
+        "promptTokens" : 625,
+        "completionTokens" : 70,
+        "totalTokens" : 695,
+        "elapsedMs" : 21142,
+        "estimatedPromptTokens" : 778,
+        "promptEstimateError" : -153,
+        "contextWindow" : 4096,
+        "contextLimitSuspected" : false
+      } ]
+    },
+    "expectedCount" : 0,
+    "hits" : 0,
+    "softHits" : 0,
+    "partialHits" : 0,
+    "falsePositives" : 0,
+    "missed" : [ ],
+    "unverifiedCount" : 0,
+    "rejectedCount" : 1,
+    "expectations" : [ ],
+    "itemScores" : [ {
+      "item" : {
+        "section" : "×",
+        "ruleId" : "R2",
+        "text" : "[R2][P0] 文件:CSVRecord.java | 方法:putIn | 数组越界，当 `col` 大于或等于 `values.length` 时，会访问数组越界 | 在访问数组之前，确保 `col` 在有效范围内   -- 规则 R2（缺少空/长度保护的索引访问）在方法 putIn 内没有对应形态",
+        "source" : "model"
+      },
+      "expectation" : null,
+      "outcome" : "rejected",
+      "matchMode" : "none"
+    } ],
+    "deterministicHits" : 0,
+    "modelHits" : 0,
+    "report" : "× 已拒绝 1 条（未通过确定性校验：引用实体不存在，或规则与所指方法的代码形态不匹配；逐条理由见下行，请勿采信，严重度 P0×1）\n[R2][P0] 文件:CSVRecord.java | 方法:putIn | 数组越界，当 `col` 大于或等于 `values.length` 时，会访问数组越界 | 在访问数组之前，确保 `col` 在有效范围内   -- 规则 R2（缺少空/长度保护的索引访问）在方法 putIn 内没有对应形态\n\n（全部意见未通过核验，本轮评审结果不可信，建议重试或人工评审）\n▸ 能力边界：确定性校验只核实代码实体存在性与规则形态，不核实意见结论的真伪；「位置命中」不等于「问题被说对」，已核实意见仍需逐条人工判断。\n■ 规则命中累计: R2×7 R1×2 R7×1\n▸ 模型调用与 token：共 1 次（主调用 1 次）；prompt 625 + completion 70 = 695 token。"
+  }, {
+    "case" : "diagnostic-csv-9",
+    "group" : "external",
+    "source" : {
+      "headCommit" : "0331565fbaf33fab24bfd588948e653475e795d9",
+      "repository" : "https://github.com/apache/commons-csv",
+      "baseCommit" : "2480dffa6d8343b189c6fb57b88b325c45f0b83f"
+    },
+    "diff" : "diff --git a/src/main/java/org/apache/commons/csv/CSVRecord.java b/src/main/java/org/apache/commons/csv/CSVRecord.java\nindex e814b70..3abb468 100644\n--- a/src/main/java/org/apache/commons/csv/CSVRecord.java\n+++ b/src/main/java/org/apache/commons/csv/CSVRecord.java\n@@ -177,9 +177,6 @@ public final class CSVRecord implements Serializable, Iterable<String> {\n      * @return the given map.\n      */\n     <M extends Map<String, String>> M putIn(final M map) {\n-        if (mapping == null) {\n-            return map;\n-        }\n         for (final Entry<String, Integer> entry : mapping.entrySet()) {\n             final int col = entry.getValue().intValue();\n             if (col < values.length) {\n",
+    "diffLines" : 14,
+    "methodCount" : 0,
+    "elapsedMs" : 21446,
+    "tokenUsage" : {
+      "calls" : 1,
+      "promptTokens" : 629,
+      "completionTokens" : 76,
+      "totalTokens" : 705,
+      "details" : [ {
+        "kind" : "主调用",
+        "target" : "",
+        "promptTokens" : 629,
+        "completionTokens" : 76,
+        "totalTokens" : 705,
+        "elapsedMs" : 21418,
+        "estimatedPromptTokens" : 778,
+        "promptEstimateError" : -149,
+        "contextWindow" : 4096,
+        "contextLimitSuspected" : false
+      } ]
+    },
+    "expectedCount" : 1,
+    "hits" : 1,
+    "softHits" : 0,
+    "partialHits" : 0,
+    "falsePositives" : 0,
+    "missed" : [ ],
+    "unverifiedCount" : 0,
+    "rejectedCount" : 0,
+    "expectations" : [ {
+      "ruleId" : "R2",
+      "file" : "src/main/java/org/apache/commons/csv/CSVRecord.java",
+      "method" : "putIn"
+    } ],
+    "itemScores" : [ {
+      "item" : {
+        "section" : "√",
+        "ruleId" : "R2",
+        "text" : "[R2][P0] 文件:CSVRecord.java | 方法:putIn | 空集合/空指针异常，当 mapping 为 null 时，会尝试访问其 entrySet() 导致空指针异常。 | 在访问 mapping 之前，检查 mapping 是否为 null。",
+        "source" : "model"
+      },
+      "expectation" : {
+        "ruleId" : "R2",
+        "file" : "src/main/java/org/apache/commons/csv/CSVRecord.java",
+        "method" : "putIn"
+      },
+      "outcome" : "hit",
+      "matchMode" : "strictFields"
+    } ],
+    "deterministicHits" : 0,
+    "modelHits" : 1,
+    "report" : "√ 已核实 1 条（已核实引用的代码实体存在、且规则形态与所指方法匹配；不核实意见结论是否说对，仍需人工判断，严重度 P0×1）\n[R2][P0] 文件:CSVRecord.java | 方法:putIn | 空集合/空指针异常，当 mapping 为 null 时，会尝试访问其 entrySet() 导致空指针异常。 | 在访问 mapping 之前，检查 mapping 是否为 null。\n\n▸ 能力边界：确定性校验只核实代码实体存在性与规则形态，不核实意见结论的真伪；「位置命中」不等于「问题被说对」，已核实意见仍需逐条人工判断。\n■ 规则命中累计: R2×8 R1×2 R7×1\n▸ 模型调用与 token：共 1 次（主调用 1 次）；prompt 629 + completion 76 = 705 token。"
+  }, {
+    "case" : "diagnostic-csv-9-fixed",
+    "group" : "external",
+    "source" : {
+      "headCommit" : "2480dffa6d8343b189c6fb57b88b325c45f0b83f",
+      "repository" : "https://github.com/apache/commons-csv",
+      "baseCommit" : "0331565fbaf33fab24bfd588948e653475e795d9"
+    },
+    "diff" : "diff --git a/src/main/java/org/apache/commons/csv/CSVRecord.java b/src/main/java/org/apache/commons/csv/CSVRecord.java\nindex 3abb468..e814b70 100644\n--- a/src/main/java/org/apache/commons/csv/CSVRecord.java\n+++ b/src/main/java/org/apache/commons/csv/CSVRecord.java\n@@ -177,6 +177,9 @@ public final class CSVRecord implements Serializable, Iterable<String> {\n      * @return the given map.\n      */\n     <M extends Map<String, String>> M putIn(final M map) {\n+        if (mapping == null) {\n+            return map;\n+        }\n         for (final Entry<String, Integer> entry : mapping.entrySet()) {\n             final int col = entry.getValue().intValue();\n             if (col < values.length) {\n",
+    "diffLines" : 14,
+    "methodCount" : 0,
+    "elapsedMs" : 27979,
+    "tokenUsage" : {
+      "calls" : 1,
+      "promptTokens" : 630,
+      "completionTokens" : 112,
+      "totalTokens" : 742,
+      "details" : [ {
+        "kind" : "主调用",
+        "target" : "",
+        "promptTokens" : 630,
+        "completionTokens" : 112,
+        "totalTokens" : 742,
+        "elapsedMs" : 27964,
+        "estimatedPromptTokens" : 778,
+        "promptEstimateError" : -148,
+        "contextWindow" : 4096,
+        "contextLimitSuspected" : false
+      } ]
+    },
+    "expectedCount" : 0,
+    "hits" : 0,
+    "softHits" : 0,
+    "partialHits" : 0,
+    "falsePositives" : 1,
+    "missed" : [ ],
+    "unverifiedCount" : 0,
+    "rejectedCount" : 0,
+    "expectations" : [ ],
+    "itemScores" : [ {
+      "item" : {
+        "section" : "√",
+        "ruleId" : "R2",
+        "text" : "[R2][P0] 文件:src/main/java/org/apache/commons/csv/CSVRecord.java | 方法:putIn | 潜在的空指针异常，当 mapping 为 null 时，方法提前返回导致后续代码未执行。 | 在方法开头添加对 mapping 的空值检查，并抛出适当的异常或返回一个空 map。",
+        "source" : "model"
+      },
+      "expectation" : null,
+      "outcome" : "falsePositive",
+      "matchMode" : "none"
+    } ],
+    "deterministicHits" : 0,
+    "modelHits" : 0,
+    "report" : "√ 已核实 1 条（已核实引用的代码实体存在、且规则形态与所指方法匹配；不核实意见结论是否说对，仍需人工判断，严重度 P0×1）\n[R2][P0] 文件:src/main/java/org/apache/commons/csv/CSVRecord.java | 方法:putIn | 潜在的空指针异常，当 mapping 为 null 时，方法提前返回导致后续代码未执行。 | 在方法开头添加对 mapping 的空值检查，并抛出适当的异常或返回一个空 map。\n\n▸ 能力边界：确定性校验只核实代码实体存在性与规则形态，不核实意见结论的真伪；「位置命中」不等于「问题被说对」，已核实意见仍需逐条人工判断。\n■ 规则命中累计: R2×9 R1×2 R7×1\n▸ 模型调用与 token：共 1 次（主调用 1 次）；prompt 630 + completion 112 = 742 token。"
+  }, {
+    "case" : "holdout-jsoup-5",
+    "group" : "external",
+    "source" : {
+      "headCommit" : "5e52f1b266173593fab32fe9d8a4963066b2f2fe",
+      "repository" : "https://github.com/jhy/jsoup",
+      "baseCommit" : "62afbdf6a85fec75fde38d327928a180bc5bccb3"
+    },
+    "diff" : "diff --git a/src/main/java/org/jsoup/parser/Parser.java b/src/main/java/org/jsoup/parser/Parser.java\nindex 38eb6f0..4af0a68 100644\n--- a/src/main/java/org/jsoup/parser/Parser.java\n+++ b/src/main/java/org/jsoup/parser/Parser.java\n@@ -203,8 +203,7 @@ public class Parser {\n         if (key.length() != 0)\n             return Attribute.createFromEncoded(key, value);\n         else {\n-            if (value.length() == 0) // no key, no val; unknown char, keep popping so not get stuck\n-                tq.advance();\n+            tq.consume();\n                 \n             return null;\n         }\n",
+    "diffLines" : 14,
+    "methodCount" : 0,
+    "elapsedMs" : 29337,
+    "tokenUsage" : {
+      "calls" : 1,
+      "promptTokens" : 607,
+      "completionTokens" : 105,
+      "totalTokens" : 712,
+      "details" : [ {
+        "kind" : "主调用",
+        "target" : "",
+        "promptTokens" : 607,
+        "completionTokens" : 105,
+        "totalTokens" : 712,
+        "elapsedMs" : 29324,
+        "estimatedPromptTokens" : 747,
+        "promptEstimateError" : -140,
+        "contextWindow" : 4096,
+        "contextLimitSuspected" : false
+      } ]
+    },
+    "expectedCount" : 1,
+    "hits" : 0,
+    "softHits" : 0,
+    "partialHits" : 1,
+    "falsePositives" : 0,
+    "missed" : [ ],
+    "unverifiedCount" : 0,
+    "rejectedCount" : 0,
+    "expectations" : [ {
+      "ruleId" : "R2",
+      "file" : "src/main/java/org/jsoup/parser/Parser.java",
+      "method" : "parseAttribute"
+    } ],
+    "itemScores" : [ {
+      "item" : {
+        "section" : "√",
+        "ruleId" : "R2",
+        "text" : "[R2][P0] 文件:Parser.java | 方法:Parser | 可能抛出 `NullPointerException`，当 `tq` 为 `null` 时调用 `tq.consume()`。 | 在调用 `tq.consume()` 之前检查 `tq` 是否为 `null`。",
+        "source" : "model"
+      },
+      "expectation" : {
+        "ruleId" : "R2",
+        "file" : "src/main/java/org/jsoup/parser/Parser.java",
+        "method" : "parseAttribute"
+      },
+      "outcome" : "partialHit",
+      "matchMode" : "fileOnly"
+    } ],
+    "deterministicHits" : 0,
+    "modelHits" : 0,
+    "report" : "√ 已核实 1 条（已核实引用的代码实体存在、且规则形态与所指方法匹配；不核实意见结论是否说对，仍需人工判断，严重度 P0×1）\n[R2][P0] 文件:Parser.java | 方法:Parser | 可能抛出 `NullPointerException`，当 `tq` 为 `null` 时调用 `tq.consume()`。 | 在调用 `tq.consume()` 之前检查 `tq` 是否为 `null`。\n\n▸ 能力边界：确定性校验只核实代码实体存在性与规则形态，不核实意见结论的真伪；「位置命中」不等于「问题被说对」，已核实意见仍需逐条人工判断。\n■ 规则命中累计: R2×10 R1×2 R7×1\n▸ 模型调用与 token：共 1 次（主调用 1 次）；prompt 607 + completion 105 = 712 token。"
+  }, {
+    "case" : "holdout-jsoup-5-fixed",
+    "group" : "external",
+    "source" : {
+      "headCommit" : "62afbdf6a85fec75fde38d327928a180bc5bccb3",
+      "repository" : "https://github.com/jhy/jsoup",
+      "baseCommit" : "5e52f1b266173593fab32fe9d8a4963066b2f2fe"
+    },
+    "diff" : "diff --git a/src/main/java/org/jsoup/parser/Parser.java b/src/main/java/org/jsoup/parser/Parser.java\nindex 4af0a68..38eb6f0 100644\n--- a/src/main/java/org/jsoup/parser/Parser.java\n+++ b/src/main/java/org/jsoup/parser/Parser.java\n@@ -203,7 +203,8 @@ public class Parser {\n         if (key.length() != 0)\n             return Attribute.createFromEncoded(key, value);\n         else {\n+            if (value.length() == 0) // no key, no val; unknown char, keep popping so not get stuck\n+                tq.advance();\n-            tq.consume();\n                 \n             return null;\n         }\n",
+    "diffLines" : 14,
+    "methodCount" : 0,
+    "elapsedMs" : 22349,
+    "tokenUsage" : {
+      "calls" : 1,
+      "promptTokens" : 607,
+      "completionTokens" : 76,
+      "totalTokens" : 683,
+      "details" : [ {
+        "kind" : "主调用",
+        "target" : "",
+        "promptTokens" : 607,
+        "completionTokens" : 76,
+        "totalTokens" : 683,
+        "elapsedMs" : 22338,
+        "estimatedPromptTokens" : 747,
+        "promptEstimateError" : -140,
+        "contextWindow" : 4096,
+        "contextLimitSuspected" : false
+      } ]
+    },
+    "expectedCount" : 0,
+    "hits" : 0,
+    "softHits" : 0,
+    "partialHits" : 0,
+    "falsePositives" : 0,
+    "missed" : [ ],
+    "unverifiedCount" : 0,
+    "rejectedCount" : 1,
+    "expectations" : [ ],
+    "itemScores" : [ {
+      "item" : {
+        "section" : "×",
+        "ruleId" : "R1",
+        "text" : "[R1][P0] 文件:src/main/java/org/jsoup/parser/Parser.java | 方法:Parser | `==` 运算符误写为 `/` 同行多算术导致优先级或整数截断。 | 将 `==` 改为 `=`。   -- 规则 R1（条件里误用赋值(=当==)或同行多算术运算符(优先级/截断)）在可见变更中没有对应形态",
+        "source" : "model"
+      },
+      "expectation" : null,
+      "outcome" : "rejected",
+      "matchMode" : "none"
+    } ],
+    "deterministicHits" : 0,
+    "modelHits" : 0,
+    "report" : "× 已拒绝 1 条（未通过确定性校验：引用实体不存在，或规则与所指方法的代码形态不匹配；逐条理由见下行，请勿采信，严重度 P0×1）\n[R1][P0] 文件:src/main/java/org/jsoup/parser/Parser.java | 方法:Parser | `==` 运算符误写为 `/` 同行多算术导致优先级或整数截断。 | 将 `==` 改为 `=`。   -- 规则 R1（条件里误用赋值(=当==)或同行多算术运算符(优先级/截断)）在可见变更中没有对应形态\n\n（全部意见未通过核验，本轮评审结果不可信，建议重试或人工评审）\n▸ 能力边界：确定性校验只核实代码实体存在性与规则形态，不核实意见结论的真伪；「位置命中」不等于「问题被说对」，已核实意见仍需逐条人工判断。\n■ 规则命中累计: R2×10 R1×3 R7×1\n▸ 模型调用与 token：共 1 次（主调用 1 次）；prompt 607 + completion 76 = 683 token。"
+  }, {
+    "case" : "holdout-jsoup-8",
+    "group" : "external",
+    "source" : {
+      "headCommit" : "82855b07f5336d30c70dc20548ab7ab8adeac05e",
+      "repository" : "https://github.com/jhy/jsoup",
+      "baseCommit" : "da9b977ef99e2595602a964561906a930b4332f3"
+    },
+    "diff" : "diff --git a/src/main/java/org/jsoup/nodes/Node.java b/src/main/java/org/jsoup/nodes/Node.java\nindex 71e6ff0..084ce12 100644\n--- a/src/main/java/org/jsoup/nodes/Node.java\n+++ b/src/main/java/org/jsoup/nodes/Node.java\n@@ -360,13 +360,10 @@ public abstract class Node {\n     }\n \n     protected void outerHtml(StringBuilder accum) {\n-        new NodeTraversor(new OuterHtmlVisitor(accum, getOutputSettings())).traverse(this);\n+        new NodeTraversor(new OuterHtmlVisitor(accum, ownerDocument().outputSettings())).traverse(this);\n     }\n \n     // if this node has no document (or parent), retrieve the default output settings\n-    private Document.OutputSettings getOutputSettings() {\n-        return ownerDocument() != null ? ownerDocument().outputSettings() : (new Document(\"\")).outputSettings();\n-    }\n \n     /**\n      Get the outer HTML of this node.\n",
+    "diffLines" : 19,
+    "methodCount" : 0,
+    "elapsedMs" : 21496,
+    "tokenUsage" : {
+      "calls" : 1,
+      "promptTokens" : 677,
+      "completionTokens" : 62,
+      "totalTokens" : 739,
+      "details" : [ {
+        "kind" : "主调用",
+        "target" : "",
+        "promptTokens" : 677,
+        "completionTokens" : 62,
+        "totalTokens" : 739,
+        "elapsedMs" : 21473,
+        "estimatedPromptTokens" : 825,
+        "promptEstimateError" : -148,
+        "contextWindow" : 4096,
+        "contextLimitSuspected" : false
+      } ]
+    },
+    "expectedCount" : 1,
+    "hits" : 0,
+    "softHits" : 0,
+    "partialHits" : 0,
+    "falsePositives" : 0,
+    "missed" : [ "R2 src/main/java/org/jsoup/nodes/Node.java outerHtml" ],
+    "unverifiedCount" : 0,
+    "rejectedCount" : 1,
+    "expectations" : [ {
+      "ruleId" : "R2",
+      "file" : "src/main/java/org/jsoup/nodes/Node.java",
+      "method" : "outerHtml"
+    } ],
+    "itemScores" : [ {
+      "item" : {
+        "section" : "×",
+        "ruleId" : "R7",
+        "text" : "[R7][P0] 文件:Node.java | 方法:outerHtml | 硬编码输出设置，未动态获取当前文档的输出设置 | 使用 `ownerDocument().outputSettings()` 动态获取当前文档的输出设置   -- 规则 R7（SQL/密钥的字符串拼接）在方法 outerHtml 内没有对应形态",
+        "source" : "model"
+      },
+      "expectation" : null,
+      "outcome" : "rejected",
+      "matchMode" : "none"
+    } ],
+    "deterministicHits" : 0,
+    "modelHits" : 0,
+    "report" : "× 已拒绝 1 条（未通过确定性校验：引用实体不存在，或规则与所指方法的代码形态不匹配；逐条理由见下行，请勿采信，严重度 P0×1）\n[R7][P0] 文件:Node.java | 方法:outerHtml | 硬编码输出设置，未动态获取当前文档的输出设置 | 使用 `ownerDocument().outputSettings()` 动态获取当前文档的输出设置   -- 规则 R7（SQL/密钥的字符串拼接）在方法 outerHtml 内没有对应形态\n\n（全部意见未通过核验，本轮评审结果不可信，建议重试或人工评审）\n▸ 能力边界：确定性校验只核实代码实体存在性与规则形态，不核实意见结论的真伪；「位置命中」不等于「问题被说对」，已核实意见仍需逐条人工判断。\n■ 规则命中累计: R2×10 R1×3 R7×2\n▸ 模型调用与 token：共 1 次（主调用 1 次）；prompt 677 + completion 62 = 739 token。"
+  }, {
+    "case" : "holdout-jsoup-8-fixed",
+    "group" : "external",
+    "source" : {
+      "headCommit" : "da9b977ef99e2595602a964561906a930b4332f3",
+      "repository" : "https://github.com/jhy/jsoup",
+      "baseCommit" : "82855b07f5336d30c70dc20548ab7ab8adeac05e"
+    },
+    "diff" : "diff --git a/src/main/java/org/jsoup/nodes/Node.java b/src/main/java/org/jsoup/nodes/Node.java\nindex 084ce12..71e6ff0 100644\n--- a/src/main/java/org/jsoup/nodes/Node.java\n+++ b/src/main/java/org/jsoup/nodes/Node.java\n@@ -360,10 +360,13 @@ public abstract class Node {\n     }\n \n     protected void outerHtml(StringBuilder accum) {\n+        new NodeTraversor(new OuterHtmlVisitor(accum, getOutputSettings())).traverse(this);\n-        new NodeTraversor(new OuterHtmlVisitor(accum, ownerDocument().outputSettings())).traverse(this);\n     }\n \n     // if this node has no document (or parent), retrieve the default output settings\n+    private Document.OutputSettings getOutputSettings() {\n+        return ownerDocument() != null ? ownerDocument().outputSettings() : (new Document(\"\")).outputSettings();\n+    }\n \n     /**\n      Get the outer HTML of this node.\n",
+    "diffLines" : 19,
+    "methodCount" : 1,
+    "elapsedMs" : 23199,
+    "tokenUsage" : {
+      "calls" : 2,
+      "promptTokens" : 1374,
+      "completionTokens" : 49,
+      "totalTokens" : 1423,
+      "details" : [ {
+        "kind" : "主调用",
+        "target" : "",
+        "promptTokens" : 677,
+        "completionTokens" : 5,
+        "totalTokens" : 682,
+        "elapsedMs" : 14955,
+        "estimatedPromptTokens" : 825,
+        "promptEstimateError" : -148,
+        "contextWindow" : 4096,
+        "contextLimitSuspected" : false
+      }, {
+        "kind" : "主调用",
+        "target" : "",
+        "promptTokens" : 697,
+        "completionTokens" : 44,
+        "totalTokens" : 741,
+        "elapsedMs" : 8232,
+        "estimatedPromptTokens" : 858,
+        "promptEstimateError" : -161,
+        "contextWindow" : 4096,
+        "contextLimitSuspected" : false
+      } ]
+    },
+    "expectedCount" : 0,
+    "hits" : 0,
+    "softHits" : 0,
+    "partialHits" : 0,
+    "falsePositives" : 0,
+    "missed" : [ ],
+    "unverifiedCount" : 0,
+    "rejectedCount" : 1,
+    "expectations" : [ ],
+    "itemScores" : [ {
+      "item" : {
+        "section" : "×",
+        "ruleId" : "R7",
+        "text" : "[R7][P0] 文件:Node.java | 方法:outerHtml | SQL注入风险 | 避免在代码中硬编码SQL语句   -- 规则 R7（SQL/密钥的字符串拼接）在方法 outerHtml 内没有对应形态",
+        "source" : "model"
+      },
+      "expectation" : null,
+      "outcome" : "rejected",
+      "matchMode" : "none"
+    } ],
+    "deterministicHits" : 0,
+    "modelHits" : 0,
+    "report" : "× 已拒绝 1 条（未通过确定性校验：引用实体不存在，或规则与所指方法的代码形态不匹配；逐条理由见下行，请勿采信，严重度 P0×1）\n[R7][P0] 文件:Node.java | 方法:outerHtml | SQL注入风险 | 避免在代码中硬编码SQL语句   -- 规则 R7（SQL/密钥的字符串拼接）在方法 outerHtml 内没有对应形态\n\n（全部意见未通过核验，本轮评审结果不可信，建议重试或人工评审）\n▸ 能力边界：确定性校验只核实代码实体存在性与规则形态，不核实意见结论的真伪；「位置命中」不等于「问题被说对」，已核实意见仍需逐条人工判断。\n■ 规则命中累计: R2×10 R1×3 R7×3\n▸ 模型调用与 token：共 2 次（主调用 2 次）；prompt 1374 + completion 49 = 1423 token。"
+  }, {
+    "case" : "holdout-gson-6",
+    "group" : "external",
+    "source" : {
+      "headCommit" : "67bd3a2cf6f9c9c6e7f615969b1918f68e03932d",
+      "repository" : "https://github.com/google/gson",
+      "baseCommit" : "dea305503ad8827121e8212248c271f1f2f90048"
+    },
+    "diff" : "diff --git a/gson/src/main/java/com/google/gson/internal/bind/JsonAdapterAnnotationTypeAdapterFactory.java b/gson/src/main/java/com/google/gson/internal/bind/JsonAdapterAnnotationTypeAdapterFactory.java\nindex b52e1573..30c4f6e9 100644\n--- a/gson/src/main/java/com/google/gson/internal/bind/JsonAdapterAnnotationTypeAdapterFactory.java\n+++ b/gson/src/main/java/com/google/gson/internal/bind/JsonAdapterAnnotationTypeAdapterFactory.java\n@@ -64,9 +64,7 @@ public final class JsonAdapterAnnotationTypeAdapterFactory implements TypeAdapte\n       throw new IllegalArgumentException(\n           \"@JsonAdapter value must be TypeAdapter or TypeAdapterFactory reference.\");\n     }\n-    if (typeAdapter != null) {\n       typeAdapter = typeAdapter.nullSafe();\n-    }\n     return typeAdapter;\n   }\n }\n",
+    "diffLines" : 14,
+    "methodCount" : 0,
+    "elapsedMs" : 30270,
+    "tokenUsage" : {
+      "calls" : 1,
+      "promptTokens" : 634,
+      "completionTokens" : 115,
+      "totalTokens" : 749,
+      "details" : [ {
+        "kind" : "主调用",
+        "target" : "",
+        "promptTokens" : 634,
+        "completionTokens" : 115,
+        "totalTokens" : 749,
+        "elapsedMs" : 30260,
+        "estimatedPromptTokens" : 805,
+        "promptEstimateError" : -171,
+        "contextWindow" : 4096,
+        "contextLimitSuspected" : false
+      } ]
+    },
+    "expectedCount" : 1,
+    "hits" : 0,
+    "softHits" : 0,
+    "partialHits" : 0,
+    "falsePositives" : 0,
+    "missed" : [ "R2 gson/src/main/java/com/google/gson/internal/bind/JsonAdapterAnnotationTypeAdapterFactory.java getTypeAdapter" ],
+    "unverifiedCount" : 0,
+    "rejectedCount" : 1,
+    "expectations" : [ {
+      "ruleId" : "R2",
+      "file" : "gson/src/main/java/com/google/gson/internal/bind/JsonAdapterAnnotationTypeAdapterFactory.java",
+      "method" : "getTypeAdapter"
+    } ],
+    "itemScores" : [ {
+      "item" : {
+        "section" : "×",
+        "ruleId" : "R7",
+        "text" : "[R7][P0] 文件:JsonAdapterAnnotationTypeAdapterFactory.java | 方法:create | 在判断 `typeAdapter` 是否为 `null` 时，缺少对 `typeAdapter` 的空值检查。 | 在判断 `typeAdapter` 是否为 `null` 之前，添加 `if (typeAdapter != null)` 检查。   -- 方法 create 未在 diff 代码中出现",
+        "source" : "model"
+      },
+      "expectation" : null,
+      "outcome" : "rejected",
+      "matchMode" : "none"
+    } ],
+    "deterministicHits" : 0,
+    "modelHits" : 0,
+    "report" : "× 已拒绝 1 条（未通过确定性校验：引用实体不存在，或规则与所指方法的代码形态不匹配；逐条理由见下行，请勿采信，严重度 P0×1）\n[R7][P0] 文件:JsonAdapterAnnotationTypeAdapterFactory.java | 方法:create | 在判断 `typeAdapter` 是否为 `null` 时，缺少对 `typeAdapter` 的空值检查。 | 在判断 `typeAdapter` 是否为 `null` 之前，添加 `if (typeAdapter != null)` 检查。   -- 方法 create 未在 diff 代码中出现\n\n（全部意见未通过核验，本轮评审结果不可信，建议重试或人工评审）\n▸ 能力边界：确定性校验只核实代码实体存在性与规则形态，不核实意见结论的真伪；「位置命中」不等于「问题被说对」，已核实意见仍需逐条人工判断。\n■ 规则命中累计: R2×10 R7×4 R1×3\n▸ 模型调用与 token：共 1 次（主调用 1 次）；prompt 634 + completion 115 = 749 token。"
+  }, {
+    "case" : "holdout-gson-6-fixed",
+    "group" : "external",
+    "source" : {
+      "headCommit" : "dea305503ad8827121e8212248c271f1f2f90048",
+      "repository" : "https://github.com/google/gson",
+      "baseCommit" : "67bd3a2cf6f9c9c6e7f615969b1918f68e03932d"
+    },
+    "diff" : "diff --git a/gson/src/main/java/com/google/gson/internal/bind/JsonAdapterAnnotationTypeAdapterFactory.java b/gson/src/main/java/com/google/gson/internal/bind/JsonAdapterAnnotationTypeAdapterFactory.java\nindex 30c4f6e9..b52e1573 100644\n--- a/gson/src/main/java/com/google/gson/internal/bind/JsonAdapterAnnotationTypeAdapterFactory.java\n+++ b/gson/src/main/java/com/google/gson/internal/bind/JsonAdapterAnnotationTypeAdapterFactory.java\n@@ -64,7 +64,9 @@ public final class JsonAdapterAnnotationTypeAdapterFactory implements TypeAdapte\n       throw new IllegalArgumentException(\n           \"@JsonAdapter value must be TypeAdapter or TypeAdapterFactory reference.\");\n     }\n+    if (typeAdapter != null) {\n       typeAdapter = typeAdapter.nullSafe();\n+    }\n     return typeAdapter;\n   }\n }\n",
+    "diffLines" : 14,
+    "methodCount" : 0,
+    "elapsedMs" : 27897,
+    "tokenUsage" : {
+      "calls" : 1,
+      "promptTokens" : 635,
+      "completionTokens" : 105,
+      "totalTokens" : 740,
+      "details" : [ {
+        "kind" : "主调用",
+        "target" : "",
+        "promptTokens" : 635,
+        "completionTokens" : 105,
+        "totalTokens" : 740,
+        "elapsedMs" : 27888,
+        "estimatedPromptTokens" : 805,
+        "promptEstimateError" : -170,
+        "contextWindow" : 4096,
+        "contextLimitSuspected" : false
+      } ]
+    },
+    "expectedCount" : 0,
+    "hits" : 0,
+    "softHits" : 0,
+    "partialHits" : 0,
+    "falsePositives" : 0,
+    "missed" : [ ],
+    "unverifiedCount" : 0,
+    "rejectedCount" : 1,
+    "expectations" : [ ],
+    "itemScores" : [ {
+      "item" : {
+        "section" : "×",
+        "ruleId" : "R1",
+        "text" : "[R1][P0] 文件:JsonAdapterAnnotationTypeAdapterFactory.java | 方法:getTypeAdapter | 在`typeAdapter = typeAdapter.nullSafe();`这一行，`typeAdapter` 变量在 `if (typeAdapter != null)` 条件检查之前被使用，可能会导致空指针异常。 | 将`typeAdapter = typeAdapter.nullSafe();`放在`if (typeAdapter != null)`条件检查之后。   -- 方法 getTypeAdapter 未在 diff 代码中出现",
+        "source" : "model"
+      },
+      "expectation" : null,
+      "outcome" : "rejected",
+      "matchMode" : "none"
+    } ],
+    "deterministicHits" : 0,
+    "modelHits" : 0,
+    "report" : "× 已拒绝 1 条（未通过确定性校验：引用实体不存在，或规则与所指方法的代码形态不匹配；逐条理由见下行，请勿采信，严重度 P0×1）\n[R1][P0] 文件:JsonAdapterAnnotationTypeAdapterFactory.java | 方法:getTypeAdapter | 在`typeAdapter = typeAdapter.nullSafe();`这一行，`typeAdapter` 变量在 `if (typeAdapter != null)` 条件检查之前被使用，可能会导致空指针异常。 | 将`typeAdapter = typeAdapter.nullSafe();`放在`if (typeAdapter != null)`条件检查之后。   -- 方法 getTypeAdapter 未在 diff 代码中出现\n\n（全部意见未通过核验，本轮评审结果不可信，建议重试或人工评审）\n▸ 能力边界：确定性校验只核实代码实体存在性与规则形态，不核实意见结论的真伪；「位置命中」不等于「问题被说对」，已核实意见仍需逐条人工判断。\n■ 规则命中累计: R2×10 R1×4 R7×4\n▸ 模型调用与 token：共 1 次（主调用 1 次）；prompt 635 + completion 105 = 740 token。"
+  }, {
+    "case" : "holdout-gson-9",
+    "group" : "external",
+    "source" : {
+      "headCommit" : "0f66f4fac441f7d7d7bc4afc907454f3fe4c0faa",
+      "repository" : "https://github.com/google/gson",
+      "baseCommit" : "874e74a3072f7ff0d2533296698ad126321516d1"
+    },
+    "diff" : "diff --git a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeWriter.java b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeWriter.java\nindex 51dc1f3a..502d5ab9 100644\n--- a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeWriter.java\n+++ b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeWriter.java\n@@ -159,13 +159,6 @@ public final class JsonTreeWriter extends JsonWriter {\n     return this;\n   }\n \n-  @Override public JsonWriter value(Boolean value) throws IOException {\n-    if (value == null) {\n-      return nullValue();\n-    }\n-    put(new JsonPrimitive(value));\n-    return this;\n-  }\n \n   @Override public JsonWriter value(double value) throws IOException {\n     if (!isLenient() && (Double.isNaN(value) || Double.isInfinite(value))) {\ndiff --git a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java\nindex 23ab8a13..0d6d013c 100644\n--- a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java\n+++ b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java\n@@ -162,6 +162,10 @@ public final class TypeAdapters {\n     }\n     @Override\n     public void write(JsonWriter out, Boolean value) throws IOException {\n+      if (value == null) {\n+        out.nullValue();\n+        return;\n+      }\n       out.value(value);\n     }\n   };\ndiff --git a/gson/src/main/java/com/google/gson/stream/JsonWriter.java b/gson/src/main/java/com/google/gson/stream/JsonWriter.java\nindex e2fc1961..a4178eee 100644\n--- a/gson/src/main/java/com/google/gson/stream/JsonWriter.java\n+++ b/gson/src/main/java/com/google/gson/stream/JsonWriter.java\n@@ -473,15 +473,6 @@ public class JsonWriter implements Closeable, Flushable {\n    *\n    * @return this writer.\n    */\n-  public JsonWriter value(Boolean value) throws IOException {\n-    if (value == null) {\n-      return nullValue();\n-    }\n-    writeDeferredName();\n-    beforeValue();\n-    out.write(value ? \"true\" : \"false\");\n-    return this;\n-  }\n \n   /**\n    * Encodes {@code value}.\n",
+    "diffLines" : 53,
+    "methodCount" : 0,
+    "elapsedMs" : 41330,
+    "tokenUsage" : {
+      "calls" : 1,
+      "promptTokens" : 1041,
+      "completionTokens" : 120,
+      "totalTokens" : 1161,
+      "details" : [ {
+        "kind" : "主调用",
+        "target" : "",
+        "promptTokens" : 1041,
+        "completionTokens" : 120,
+        "totalTokens" : 1161,
+        "elapsedMs" : 41288,
+        "estimatedPromptTokens" : 1186,
+        "promptEstimateError" : -145,
+        "contextWindow" : 4096,
+        "contextLimitSuspected" : false
+      } ]
+    },
+    "expectedCount" : 1,
+    "hits" : 0,
+    "softHits" : 0,
+    "partialHits" : 0,
+    "falsePositives" : 2,
+    "missed" : [ "R2 gson/src/main/java/com/google/gson/stream/JsonWriter.java value" ],
+    "unverifiedCount" : 0,
+    "rejectedCount" : 0,
+    "expectations" : [ {
+      "ruleId" : "R2",
+      "file" : "gson/src/main/java/com/google/gson/stream/JsonWriter.java",
+      "method" : "value"
+    } ],
+    "itemScores" : [ {
+      "item" : {
+        "section" : "√",
+        "ruleId" : "R7",
+        "text" : "[R7][P0] 文件:JsonTreeWriter.java | 方法:value | 方法中的空值检查与原逻辑不符，导致空值处理不正确。 | 修复空值处理逻辑，确保与原逻辑一致。",
+        "source" : "model"
+      },
+      "expectation" : null,
+      "outcome" : "falsePositive",
+      "matchMode" : "none"
+    }, {
+      "item" : {
+        "section" : "√",
+        "ruleId" : "R7",
+        "text" : "[R7][P0] 文件:JsonWriter.java | 方法:value | 方法中的空值检查与原逻辑不符，导致空值处理不正确。 | 修复空值处理逻辑，确保与原逻辑一致。",
+        "source" : "model"
+      },
+      "expectation" : null,
+      "outcome" : "falsePositive",
+      "matchMode" : "none"
+    } ],
+    "deterministicHits" : 0,
+    "modelHits" : 0,
+    "report" : "√ 已核实 2 条（已核实引用的代码实体存在、且规则形态与所指方法匹配；不核实意见结论是否说对，仍需人工判断，严重度 P0×2）\n[R7][P0] 文件:JsonTreeWriter.java | 方法:value | 方法中的空值检查与原逻辑不符，导致空值处理不正确。 | 修复空值处理逻辑，确保与原逻辑一致。\n[R7][P0] 文件:JsonWriter.java | 方法:value | 方法中的空值检查与原逻辑不符，导致空值处理不正确。 | 修复空值处理逻辑，确保与原逻辑一致。\n\n▸ 能力边界：确定性校验只核实代码实体存在性与规则形态，不核实意见结论的真伪；「位置命中」不等于「问题被说对」，已核实意见仍需逐条人工判断。\n■ 规则命中累计: R2×10 R7×6 R1×4\n▸ 模型调用与 token：共 1 次（主调用 1 次）；prompt 1041 + completion 120 = 1161 token。"
+  }, {
+    "case" : "holdout-gson-9-fixed",
+    "group" : "external",
+    "source" : {
+      "headCommit" : "874e74a3072f7ff0d2533296698ad126321516d1",
+      "repository" : "https://github.com/google/gson",
+      "baseCommit" : "0f66f4fac441f7d7d7bc4afc907454f3fe4c0faa"
+    },
+    "diff" : "diff --git a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeWriter.java b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeWriter.java\nindex 502d5ab9..51dc1f3a 100644\n--- a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeWriter.java\n+++ b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeWriter.java\n@@ -159,6 +159,13 @@ public final class JsonTreeWriter extends JsonWriter {\n     return this;\n   }\n \n+  @Override public JsonWriter value(Boolean value) throws IOException {\n+    if (value == null) {\n+      return nullValue();\n+    }\n+    put(new JsonPrimitive(value));\n+    return this;\n+  }\n \n   @Override public JsonWriter value(double value) throws IOException {\n     if (!isLenient() && (Double.isNaN(value) || Double.isInfinite(value))) {\ndiff --git a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java\nindex 0d6d013c..23ab8a13 100644\n--- a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java\n+++ b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java\n@@ -162,10 +162,6 @@ public final class TypeAdapters {\n     }\n     @Override\n     public void write(JsonWriter out, Boolean value) throws IOException {\n-      if (value == null) {\n-        out.nullValue();\n-        return;\n-      }\n       out.value(value);\n     }\n   };\ndiff --git a/gson/src/main/java/com/google/gson/stream/JsonWriter.java b/gson/src/main/java/com/google/gson/stream/JsonWriter.java\nindex a4178eee..e2fc1961 100644\n--- a/gson/src/main/java/com/google/gson/stream/JsonWriter.java\n+++ b/gson/src/main/java/com/google/gson/stream/JsonWriter.java\n@@ -473,6 +473,15 @@ public class JsonWriter implements Closeable, Flushable {\n    *\n    * @return this writer.\n    */\n+  public JsonWriter value(Boolean value) throws IOException {\n+    if (value == null) {\n+      return nullValue();\n+    }\n+    writeDeferredName();\n+    beforeValue();\n+    out.write(value ? \"true\" : \"false\");\n+    return this;\n+  }\n \n   /**\n    * Encodes {@code value}.\n",
+    "diffLines" : 53,
+    "methodCount" : 1,
+    "elapsedMs" : 45245,
+    "tokenUsage" : {
+      "calls" : 3,
+      "promptTokens" : 3305,
+      "completionTokens" : 144,
+      "totalTokens" : 3449,
+      "details" : [ {
+        "kind" : "主调用",
+        "target" : "",
+        "promptTokens" : 1041,
+        "completionTokens" : 51,
+        "totalTokens" : 1092,
+        "elapsedMs" : 28130,
+        "estimatedPromptTokens" : 1186,
+        "promptEstimateError" : -145,
+        "contextWindow" : 4096,
+        "contextLimitSuspected" : false
+      }, {
+        "kind" : "定向补问",
+        "target" : "write·R2",
+        "promptTokens" : 1117,
+        "completionTokens" : 5,
+        "totalTokens" : 1122,
+        "elapsedMs" : 2881,
+        "estimatedPromptTokens" : 1303,
+        "promptEstimateError" : -186,
+        "contextWindow" : 4096,
+        "contextLimitSuspected" : false
+      }, {
+        "kind" : "定向补问",
+        "target" : "write·R2",
+        "promptTokens" : 1147,
+        "completionTokens" : 88,
+        "totalTokens" : 1235,
+        "elapsedMs" : 14215,
+        "estimatedPromptTokens" : 1345,
+        "promptEstimateError" : -198,
+        "contextWindow" : 4096,
+        "contextLimitSuspected" : false
+      } ]
+    },
+    "expectedCount" : 0,
+    "hits" : 0,
+    "softHits" : 0,
+    "partialHits" : 0,
+    "falsePositives" : 0,
+    "missed" : [ ],
+    "unverifiedCount" : 0,
+    "rejectedCount" : 2,
+    "expectations" : [ ],
+    "itemScores" : [ {
+      "item" : {
+        "section" : "×",
+        "ruleId" : "R7",
+        "text" : "[R7][P0] 文件:JsonTreeWriter.java | 方法:value | SQL注入风险 | 避免使用字符串拼接构建SQL查询，使用参数化查询代替。   -- 方法 value 属于 JsonWriter.java，不是 JsonTreeWriter.java",
+        "source" : "model"
+      },
+      "expectation" : null,
+      "outcome" : "rejected",
+      "matchMode" : "none"
+    }, {
+      "item" : {
+        "section" : "×",
+        "ruleId" : "R2",
+        "text" : "[R2][P0] 文件:JsonWriter.java | 方法:write | 在写入布尔值时，如果传入的值为 null，没有正确处理边界空值，导致可能的空指针异常。 | 在写入布尔值时，先检查传入的值是否为 null，如果是，则调用 nullValue() 方法。   -- 方法 write 属于 TypeAdapters.java，不是 JsonWriter.java",
+        "source" : "model"
+      },
+      "expectation" : null,
+      "outcome" : "rejected",
+      "matchMode" : "none"
+    } ],
+    "deterministicHits" : 0,
+    "modelHits" : 0,
+    "report" : "▸ 规则定向补问 1 个（有待核对的规则形态或保护逻辑变更）：[write·R2]。\n× 已拒绝 2 条（未通过确定性校验：引用实体不存在，或规则与所指方法的代码形态不匹配；逐条理由见下行，请勿采信，严重度 P0×2）\n[R7][P0] 文件:JsonTreeWriter.java | 方法:value | SQL注入风险 | 避免使用字符串拼接构建SQL查询，使用参数化查询代替。   -- 方法 value 属于 JsonWriter.java，不是 JsonTreeWriter.java\n[R2][P0] 文件:JsonWriter.java | 方法:write | 在写入布尔值时，如果传入的值为 null，没有正确处理边界空值，导致可能的空指针异常。 | 在写入布尔值时，先检查传入的值是否为 null，如果是，则调用 nullValue() 方法。   -- 方法 write 属于 TypeAdapters.java，不是 JsonWriter.java\n\n（全部意见未通过核验，本轮评审结果不可信，建议重试或人工评审）\n▸ 能力边界：确定性校验只核实代码实体存在性与规则形态，不核实意见结论的真伪；「位置命中」不等于「问题被说对」，已核实意见仍需逐条人工判断。\n■ 规则命中累计: R2×11 R7×7 R1×4\n▸ 模型调用与 token：共 3 次（主调用 1 次 / 定向补问 2 次）；prompt 3305 + completion 144 = 3449 token。"
+  }, {
+    "case" : "diagnostic-lang-6",
+    "group" : "external",
+    "source" : {
+      "headCommit" : "f5a83bb90cf7b318ac72823e6b99d01d060abe41",
+      "repository" : "https://github.com/apache/commons-lang",
+      "baseCommit" : "52bcd9b8e82d4d1d287b0d75df1e161aff8c65ab"
+    },
+    "diff" : "diff --git a/src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java b/src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java\nindex 0500460..4d010ea 100644\n--- a/src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java\n+++ b/src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java\n@@ -92,7 +92,7 @@ public abstract class CharSequenceTranslator {\n //          // contract with translators is that they have to understand codepoints \n //          // and they just took care of a surrogate pair\n             for (int pt = 0; pt < consumed; pt++) {\n-                pos += Character.charCount(Character.codePointAt(input, pt));\n+                pos += Character.charCount(Character.codePointAt(input, pos));\n             }\n         }\n     }\n",
+    "diffLines" : 13,
+    "methodCount" : 0,
+    "elapsedMs" : 22863,
+    "tokenUsage" : {
+      "calls" : 1,
+      "promptTokens" : 645,
+      "completionTokens" : 73,
+      "totalTokens" : 718,
+      "details" : [ {
+        "kind" : "主调用",
+        "target" : "",
+        "promptTokens" : 645,
+        "completionTokens" : 73,
+        "totalTokens" : 718,
+        "elapsedMs" : 22856,
+        "estimatedPromptTokens" : 821,
+        "promptEstimateError" : -176,
+        "contextWindow" : 4096,
+        "contextLimitSuspected" : false
+      } ]
+    },
+    "expectedCount" : 1,
+    "hits" : 0,
+    "softHits" : 0,
+    "partialHits" : 0,
+    "falsePositives" : 1,
+    "missed" : [ "R2 src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java translate" ],
+    "unverifiedCount" : 0,
+    "rejectedCount" : 0,
+    "expectations" : [ {
+      "ruleId" : "R2",
+      "file" : "src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java",
+      "method" : "translate"
+    } ],
+    "itemScores" : [ {
+      "item" : {
+        "section" : "√",
+        "ruleId" : "R7",
+        "text" : "[R7][P0] 文件:src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java | 方法:translate | 硬编码字符索引 pos，未进行边界检查，可能导致数组越界 | 添加边界检查，确保 pos 不越界",
+        "source" : "model"
+      },
+      "expectation" : null,
+      "outcome" : "falsePositive",
+      "matchMode" : "none"
+    } ],
+    "deterministicHits" : 0,
+    "modelHits" : 0,
+    "report" : "√ 已核实 1 条（已核实引用的代码实体存在、且规则形态与所指方法匹配；不核实意见结论是否说对，仍需人工判断，严重度 P0×1）\n[R7][P0] 文件:src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java | 方法:translate | 硬编码字符索引 pos，未进行边界检查，可能导致数组越界 | 添加边界检查，确保 pos 不越界\n\n▸ 能力边界：确定性校验只核实代码实体存在性与规则形态，不核实意见结论的真伪；「位置命中」不等于「问题被说对」，已核实意见仍需逐条人工判断。\n■ 规则命中累计: R2×11 R7×8 R1×4\n▸ 模型调用与 token：共 1 次（主调用 1 次）；prompt 645 + completion 73 = 718 token。"
+  }, {
+    "case" : "diagnostic-lang-6-fixed",
+    "group" : "external",
+    "source" : {
+      "headCommit" : "52bcd9b8e82d4d1d287b0d75df1e161aff8c65ab",
+      "repository" : "https://github.com/apache/commons-lang",
+      "baseCommit" : "f5a83bb90cf7b318ac72823e6b99d01d060abe41"
+    },
+    "diff" : "diff --git a/src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java b/src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java\nindex 4d010ea..0500460 100644\n--- a/src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java\n+++ b/src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java\n@@ -92,7 +92,7 @@ public abstract class CharSequenceTranslator {\n //          // contract with translators is that they have to understand codepoints \n //          // and they just took care of a surrogate pair\n             for (int pt = 0; pt < consumed; pt++) {\n+                pos += Character.charCount(Character.codePointAt(input, pt));\n-                pos += Character.charCount(Character.codePointAt(input, pos));\n             }\n         }\n     }\n",
+    "diffLines" : 13,
+    "methodCount" : 0,
+    "elapsedMs" : 21335,
+    "tokenUsage" : {
+      "calls" : 1,
+      "promptTokens" : 645,
+      "completionTokens" : 70,
+      "totalTokens" : 715,
+      "details" : [ {
+        "kind" : "主调用",
+        "target" : "",
+        "promptTokens" : 645,
+        "completionTokens" : 70,
+        "totalTokens" : 715,
+        "elapsedMs" : 21326,
+        "estimatedPromptTokens" : 821,
+        "promptEstimateError" : -176,
+        "contextWindow" : 4096,
+        "contextLimitSuspected" : false
+      } ]
+    },
+    "expectedCount" : 0,
+    "hits" : 0,
+    "softHits" : 0,
+    "partialHits" : 0,
+    "falsePositives" : 0,
+    "missed" : [ ],
+    "unverifiedCount" : 0,
+    "rejectedCount" : 1,
+    "expectations" : [ ],
+    "itemScores" : [ {
+      "item" : {
+        "section" : "×",
+        "ruleId" : "R1",
+        "text" : "[R1][P0] 文件:CharSequenceTranslator.java | 方法:translate | 对 `pos` 的计算逻辑不正确，导致可能的整数截断或优先级问题。 | 修改 `pos` 的计算逻辑，确保正确处理字符点数。   -- 规则 R1（条件里误用赋值(=当==)或同行多算术运算符(优先级/截断)）在可见变更中没有对应形态",
+        "source" : "model"
+      },
+      "expectation" : null,
+      "outcome" : "rejected",
+      "matchMode" : "none"
+    } ],
+    "deterministicHits" : 0,
+    "modelHits" : 0,
+    "report" : "× 已拒绝 1 条（未通过确定性校验：引用实体不存在，或规则与所指方法的代码形态不匹配；逐条理由见下行，请勿采信，严重度 P0×1）\n[R1][P0] 文件:CharSequenceTranslator.java | 方法:translate | 对 `pos` 的计算逻辑不正确，导致可能的整数截断或优先级问题。 | 修改 `pos` 的计算逻辑，确保正确处理字符点数。   -- 规则 R1（条件里误用赋值(=当==)或同行多算术运算符(优先级/截断)）在可见变更中没有对应形态\n\n（全部意见未通过核验，本轮评审结果不可信，建议重试或人工评审）\n▸ 能力边界：确定性校验只核实代码实体存在性与规则形态，不核实意见结论的真伪；「位置命中」不等于「问题被说对」，已核实意见仍需逐条人工判断。\n■ 规则命中累计: R2×11 R7×8 R1×5\n▸ 模型调用与 token：共 1 次（主调用 1 次）；prompt 645 + completion 70 = 715 token。"
+  } ],
+  "repositories" : {
+    "https://github.com/apache/commons-csv" : {
+      "cases" : 6,
+      "expectedCount" : 3,
+      "hits" : 2,
+      "falsePositives" : 1,
+      "rejected" : 4,
+      "recall" : 0.6666666666666666,
+      "precision" : 0.6666666666666666,
+      "suspectedHallucinationRate" : 0.5714285714285714,
+      "elapsedMs" : 116113,
+      "elapsedSec" : 116.1,
+      "modelCalls" : 8,
+      "promptTokens" : 5169,
+      "completionTokens" : 608,
+      "totalTokens" : 5777
+    },
+    "https://github.com/jhy/jsoup" : {
+      "cases" : 4,
+      "expectedCount" : 2,
+      "hits" : 0,
+      "falsePositives" : 0,
+      "rejected" : 3,
+      "recall" : 0.0,
+      "precision" : 0.0,
+      "suspectedHallucinationRate" : 0.75,
+      "elapsedMs" : 96381,
+      "elapsedSec" : 96.4,
+      "modelCalls" : 5,
+      "promptTokens" : 3265,
+      "completionTokens" : 292,
+      "totalTokens" : 3557
+    },
+    "https://github.com/google/gson" : {
+      "cases" : 4,
+      "expectedCount" : 2,
+      "hits" : 0,
+      "falsePositives" : 2,
+      "rejected" : 4,
+      "recall" : 0.0,
+      "precision" : 0.0,
+      "suspectedHallucinationRate" : 0.6666666666666666,
+      "elapsedMs" : 144742,
+      "elapsedSec" : 144.7,
+      "modelCalls" : 6,
+      "promptTokens" : 5615,
+      "completionTokens" : 484,
+      "totalTokens" : 6099
+    },
+    "https://github.com/apache/commons-lang" : {
+      "cases" : 2,
+      "expectedCount" : 1,
+      "hits" : 0,
+      "falsePositives" : 1,
+      "rejected" : 1,
+      "recall" : 0.0,
+      "precision" : 0.0,
+      "suspectedHallucinationRate" : 0.5,
+      "elapsedMs" : 44198,
+      "elapsedSec" : 44.2,
+      "modelCalls" : 2,
+      "promptTokens" : 1290,
+      "completionTokens" : 143,
+      "totalTokens" : 1433
+    }
+  },
+  "totalExpected" : 8,
+  "totalHits" : 2,
+  "totalDeterministicHits" : 0,
+  "totalModelHits" : 2,
+  "totalSoftHits" : 0,
+  "totalPartialHits" : 1,
+  "totalFalsePositives" : 4,
+  "recall" : 0.25,
+  "softRecall" : 0.25,
+  "lenientRecall" : 0.375,
+  "precision" : 0.2857142857142857,
+  "totalRejected" : 12,
+  "totalVerified" : 7,
+  "suspectedHallucinationRate" : 0.631578947368421,
+  "totalElapsedMs" : 401454,
+  "totalElapsedSec" : 401.5,
+  "totalModelCalls" : 21,
+  "totalPromptTokens" : 15339,
+  "totalCompletionTokens" : 1527,
+  "totalTokens" : 16866,
+  "groups" : {
+    "external" : {
+      "cases" : 16,
+      "expectedCount" : 8,
+      "hits" : 2,
+      "falsePositives" : 4,
+      "rejected" : 12,
+      "recall" : 0.25,
+      "precision" : 0.2857142857142857,
+      "suspectedHallucinationRate" : 0.631578947368421,
+      "elapsedMs" : 401434,
+      "elapsedSec" : 401.4,
+      "modelCalls" : 21,
+      "promptTokens" : 15339,
+      "completionTokens" : 1527,
+      "totalTokens" : 16866
+    }
+  }
+}

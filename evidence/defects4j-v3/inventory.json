@@ -1,0 +1,129 @@
+{
+  "inventoryId": "0f43f4f5b90aedef4816f3004c3bc79f840993b78283fe4b4e69797d3f552ebd",
+  "inspection": {
+    "caseSetId": "029b0c35ea94723048da0dc16d31804ee30db914ea964a48c73acf6396fb4c9b",
+    "reviewer": "Defects4J v3.0.1 trigger evidence mapped by Codex",
+    "inspections": [
+      {
+        "case": "diagnostic-csv-4",
+        "defects": [
+          {
+            "id": "diagnostic-csv-4",
+            "location": "src/main/java/org/apache/commons/csv/CSVParser.java#getHeaderMap",
+            "finding": "Copy construction throws when headerMap is null.",
+            "evidence": "https://github.com/rjust/defects4j/blob/v3.0.1/framework/projects/Csv/trigger_tests/4"
+          }
+        ]
+      },
+      {
+        "case": "diagnostic-csv-4-fixed",
+        "defects": []
+      },
+      {
+        "case": "diagnostic-csv-6",
+        "defects": [
+          {
+            "id": "diagnostic-csv-6",
+            "location": "src/main/java/org/apache/commons/csv/CSVRecord.java#putIn",
+            "finding": "A record shorter than its header reads values outside the array.",
+            "evidence": "https://github.com/rjust/defects4j/blob/v3.0.1/framework/projects/Csv/trigger_tests/6"
+          }
+        ]
+      },
+      {
+        "case": "diagnostic-csv-6-fixed",
+        "defects": []
+      },
+      {
+        "case": "diagnostic-csv-9",
+        "defects": [
+          {
+            "id": "diagnostic-csv-9",
+            "location": "src/main/java/org/apache/commons/csv/CSVRecord.java#putIn",
+            "finding": "A record without a header has a null mapping; mapping.entrySet() throws.",
+            "evidence": "https://github.com/rjust/defects4j/blob/v3.0.1/framework/projects/Csv/trigger_tests/9"
+          }
+        ]
+      },
+      {
+        "case": "diagnostic-csv-9-fixed",
+        "defects": []
+      },
+      {
+        "case": "holdout-jsoup-5",
+        "defects": [
+          {
+            "id": "holdout-jsoup-5",
+            "location": "src/main/java/org/jsoup/parser/Parser.java#parseAttribute",
+            "finding": "The failed attribute parse consumes another character even when the tokenizer is at EOF.",
+            "evidence": "https://github.com/rjust/defects4j/blob/v3.0.1/framework/projects/Jsoup/trigger_tests/5"
+          }
+        ]
+      },
+      {
+        "case": "holdout-jsoup-5-fixed",
+        "defects": []
+      },
+      {
+        "case": "holdout-jsoup-8",
+        "defects": [
+          {
+            "id": "holdout-jsoup-8",
+            "location": "src/main/java/org/jsoup/nodes/Node.java#outerHtml",
+            "finding": "A parentless node can have no owner document; calling outputSettings on it throws.",
+            "evidence": "https://github.com/rjust/defects4j/blob/v3.0.1/framework/projects/Jsoup/trigger_tests/8"
+          }
+        ]
+      },
+      {
+        "case": "holdout-jsoup-8-fixed",
+        "defects": []
+      },
+      {
+        "case": "holdout-gson-6",
+        "defects": [
+          {
+            "id": "holdout-gson-6",
+            "location": "gson/src/main/java/com/google/gson/internal/bind/JsonAdapterAnnotationTypeAdapterFactory.java#getTypeAdapter",
+            "finding": "A factory is permitted to return null, then the unguarded nullSafe call throws.",
+            "evidence": "https://github.com/rjust/defects4j/blob/v3.0.1/framework/projects/Gson/trigger_tests/6"
+          }
+        ]
+      },
+      {
+        "case": "holdout-gson-6-fixed",
+        "defects": []
+      },
+      {
+        "case": "holdout-gson-9",
+        "defects": [
+          {
+            "id": "holdout-gson-9",
+            "location": "gson/src/main/java/com/google/gson/stream/JsonWriter.java#value",
+            "finding": "Removing the boxed Boolean overload from JsonWriter forces unboxing of null in direct calls.",
+            "evidence": "https://github.com/rjust/defects4j/blob/v3.0.1/framework/projects/Gson/trigger_tests/9"
+          }
+        ]
+      },
+      {
+        "case": "holdout-gson-9-fixed",
+        "defects": []
+      },
+      {
+        "case": "diagnostic-lang-6",
+        "defects": [
+          {
+            "id": "diagnostic-lang-6",
+            "location": "src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java#translate",
+            "finding": "Reading the code point at the already advancing pos skips input and may go past the end.",
+            "evidence": "https://github.com/rjust/defects4j/blob/v3.0.1/framework/projects/Lang/trigger_tests/6"
+          }
+        ]
+      },
+      {
+        "case": "diagnostic-lang-6-fixed",
+        "defects": []
+      }
+    ]
+  }
+}

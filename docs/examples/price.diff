@@ -1,0 +1,11 @@
+diff --git a/src/PriceTable.java b/src/PriceTable.java
+--- a/src/PriceTable.java
++++ b/src/PriceTable.java
+@@ -1,7 +1,5 @@
+ class PriceTable {
+     void show(int[] prices, int index) {
+-        if (index < prices.length) {
+             System.out.println(prices[index]);
+-        }
+     }
+ }

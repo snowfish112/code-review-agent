@@ -1,0 +1,66 @@
+{
+  "content": {
+    "packetId": "ecf4862614d8e15d0f4886463fb8b6d66d3c59de3654000013084b895d523507",
+    "reviewer": "Codex upstream-evidence check",
+    "overall": {
+      "correct": 1,
+      "incorrect": 0,
+      "insufficient_context": 0,
+      "unlabeled": 0,
+      "coverage": 1.0,
+      "contentAccuracy": 1.0
+    },
+    "repositories": {
+      "https://github.com/apache/commons-io": {
+        "correct": 1,
+        "incorrect": 0,
+        "insufficient_context": 0,
+        "unlabeled": 0,
+        "coverage": 1.0,
+        "contentAccuracy": 1.0
+      },
+      "https://github.com/apache/commons-lang": {
+        "correct": 0,
+        "incorrect": 0,
+        "insufficient_context": 0,
+        "unlabeled": 0,
+        "coverage": null,
+        "contentAccuracy": null
+      }
+    }
+  },
+  "recall": {
+    "inventoryId": "e260268406f5720556992775eb4383ef1a0a382f92de4fed700ebadc000265ef",
+    "inspectedCases": 2,
+    "totalCases": 2,
+    "knownDefects": 2,
+    "found": 1,
+    "missed": [
+      "LANG-NULL"
+    ],
+    "semanticRecall": 0.5
+  },
+  "labels": {
+    "packetId": "ecf4862614d8e15d0f4886463fb8b6d66d3c59de3654000013084b895d523507",
+    "reviewer": "Codex upstream-evidence check",
+    "judgments": [
+      {
+        "id": "0aa9a365f468afa00361ad3d772ddd958523e6dec77e3d719e60588c10fc436e",
+        "outcome": "correct",
+        "reason": "The reverse patch removes both input null checks before length calls. Restoring guards is supported by the upstream regression assertions."
+      }
+    ]
+  },
+  "links": {
+    "packetId": "ecf4862614d8e15d0f4886463fb8b6d66d3c59de3654000013084b895d523507",
+    "inventoryId": "e260268406f5720556992775eb4383ef1a0a382f92de4fed700ebadc000265ef",
+    "reviewer": "Codex upstream-evidence check",
+    "matches": [
+      {
+        "defectId": "IO-NULL",
+        "opinionId": "0aa9a365f468afa00361ad3d772ddd958523e6dec77e3d719e60588c10fc436e",
+        "reason": "The reverse patch removes both input null checks before length calls. Restoring guards is supported by the upstream regression assertions."
+      }
+    ]
+  }
+}

@@ -1,0 +1,131 @@
+diff --git a/src/main/java/com/waybill/freight/repository/WaybillDao.java b/src/main/java/com/waybill/freight/repository/WaybillDao.java
+index c8f5ed8..9ae7f50 100644
+--- a/src/main/java/com/waybill/freight/repository/WaybillDao.java
++++ b/src/main/java/com/waybill/freight/repository/WaybillDao.java
+@@ -28,4 +28,36 @@ public class WaybillDao {
+             return rs.next() ? rs.getInt(1) : 0;
+         }
+     }
++
++    // 查运单状态：运维排查用
++    public String findByTracking(String trackingNo) throws SQLException {
++        Connection conn = DriverManager.getConnection(URL);
++        Statement st = conn.createStatement();
++        ResultSet rs = st.executeQuery("SELECT status FROM waybills WHERE tracking_no = '" + trackingNo + "'");
++        if (rs.next()) {
++            return rs.getString("status");
++        }
++        return null;
++    }
++
++    public String findByTrackingSafe(String trackingNo) throws SQLException {
++        try (Connection conn = DriverManager.getConnection(URL);
++             PreparedStatement ps = conn.prepareStatement("SELECT status FROM waybills WHERE tracking_no = ?")) {
++            ps.setString(1, trackingNo);
++            try (ResultSet rs = ps.executeQuery()) {
++                return rs.next() ? rs.getString("status") : null;
++            }
++        }
++    }
++
++    // 回写运单状态
++    public void updateStatus(String id, int code) {
++        try (Connection conn = DriverManager.getConnection(URL);
++             PreparedStatement ps = conn.prepareStatement("UPDATE waybills SET status = ? WHERE id = ?")) {
++            ps.setInt(1, code);
++            ps.setString(2, id);
++            ps.executeUpdate();
++        } catch (SQLException e) {
++        }
++    }
+ }
+diff --git a/src/main/java/com/waybill/freight/service/FreightCalculator.java b/src/main/java/com/waybill/freight/service/FreightCalculator.java
+index b89ae64..77188b6 100644
+--- a/src/main/java/com/waybill/freight/service/FreightCalculator.java
++++ b/src/main/java/com/waybill/freight/service/FreightCalculator.java
+@@ -16,4 +16,52 @@ public class FreightCalculator {
+     public int packageCount(List<Integer> weights) {
+         return weights == null ? 0 : weights.size();
+     }
++
++    // 续重每 500g 向上取整，远程加收附加费；金额单位：分
++    public int quote(int weightGram, boolean remote) {
++        if (weightGram <= 0) return 0;
++        int surcharge = remote ? REMOTE_SURCHARGE : 0;
++        int extra = 0;
++        if (weightGram > FIRST_KG_GRAM) {
++            int units = (weightGram - FIRST_KG_GRAM) / STEP_GRAM * STEP_GRAM;
++            extra = units;
++        }
++        return BASE_FEE + surcharge + extra;
++    }
++
++    // 对照实现：续重步长按向上取整
++    public int quoteSafe(int weightGram, boolean remote) {
++        if (weightGram <= 0) return 0;
++        int surcharge = remote ? REMOTE_SURCHARGE : 0;
++        int extra = 0;
++        if (weightGram > FIRST_KG_GRAM) {
++            int over = weightGram - FIRST_KG_GRAM;
++            int steps = over / 500;
++            if (over % 500 != 0) {
++                steps = steps + 1;
++            }
++            extra = steps * STEP_GRAM;
++        }
++        return BASE_FEE + surcharge + extra;
++    }
++
++    // 最重单件重量（克）
++    public int heaviest(List<Integer> weights) {
++        int max = weights.get(0);
++        for (int w : weights) {
++            if (w > max) max = w;
++        }
++        return max;
++    }
++
++    // 保价费：声明价值超过 5 万元按高档收取
++    public int insuranceFee(int declaredValue) {
++        if (declaredValue > 50000) return 2500;
++        return 500;
++    }
++
++    public String describe(int weightGram) {
++        if (weightGram <= 0) return "空单";
++        return "计费重 " + weightGram + " 克";
++    }
+ }
+diff --git a/src/main/java/com/waybill/freight/util/LabelPrinter.java b/src/main/java/com/waybill/freight/util/LabelPrinter.java
+index 08f0a22..4649d8e 100644
+--- a/src/main/java/com/waybill/freight/util/LabelPrinter.java
++++ b/src/main/java/com/waybill/freight/util/LabelPrinter.java
+@@ -23,4 +23,28 @@ public class LabelPrinter {
+         Matcher m = Pattern.compile("WB-\\d{6}").matcher(text);
+         return m.matches();
+     }
++
++    // 从面单备注里提取运单号
++    public List<String> extractCodes(List<String> lines) {
++        List<String> codes = new ArrayList<>();
++        for (String line : lines) {
++            Matcher m = Pattern.compile("WB-\\d{6}").matcher(line);
++            if (m.find()) {
++                codes.add(m.group());
++            }
++        }
++        return codes;
++    }
++
++    public List<String> extractCodesFast(List<String> lines) {
++        Pattern p = Pattern.compile("WB-\\d{6}");
++        List<String> codes = new ArrayList<>();
++        for (String line : lines) {
++            Matcher m = p.matcher(line);
++            if (m.find()) {
++                codes.add(m.group());
++            }
++        }
++        return codes;
++    }
+ }

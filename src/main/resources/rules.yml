@@ -1,0 +1,81 @@
+# 评审规则分类法（借鉴 BitsAI-CR：规则显式化、可停用、可统计命中）
+# 用法：
+#   - disabled 里加入规则 ID 即可停用（动态规则黑名单），停用后不会进入提示词，也不参与校验；
+#   - 每条意见要求标注规则 ID（如 [R2]），命中次数持久化在 review.history-file 指向的 JSON 中，
+#     哪条规则总在响、哪条从没触发过，一眼可见。
+#   - ignore-paths 是忽略路径白名单（借鉴 open-code-review 的 ignore 思路）：
+#     glob 模式按"新路径"匹配 diff 文件区块，命中的整个文件不进评审（构建产物/生成代码/
+#     锁文件等非人工编辑内容，审它们只浪费 token 预算还产出噪音意见）。
+#     设计为"默认全审、显式忽略"：只有铁定不是人写的路径才进这个列表，拿不准的不配置。
+#   - severity 是严重度（借鉴 BitsAI-CR 的 blocker 分级）：P0=缺陷/安全（必须处理）、
+#     P1=性能（建议处理）、P2=可维护性（可低优先级）。由规则类别确定性映射，
+#     不让模型自评——7B 的严重度自评不可靠，而"哪条规则是什么级别"本来就是人的决策。
+review-rules:
+  disabled: []
+  ignore-paths:
+    - "**/target/**"
+    - "**/build/**"
+    - "**/dist/**"
+    - "**/*-lock.json"
+    - "**/*.min.js"
+    - "**/generated/**"
+  rules:
+    - id: R1
+      severity: P0
+      category: 缺陷
+      name: 运算符语义
+      # hint 必须与 SIGNATURES 里 R1 认的两类形态对齐，否则等于让模型猜错那一类：
+      # 旧 hint 只写「==误写为=」，而签名还认「同行多算术（优先级/整数截断）」。
+      # 真实仓库 computeFee 的雷是 base / 1000 * rate 先整除后乘，模型照 hint
+      # 去找赋值误用，写出了「== 误写为 =」的结论；形态门因为多算术成立而放行，
+      # 于是「位置命中、内容全错」混进已核实区（人工严格口径 10/13 = 0.769）。
+      hint: ==误写为=/同行多算术导致优先级或整数截断
+      check: 条件里 == 误写为 =；同一行多个算术运算符造成优先级错误，尤其是整数除法先整除后乘（如 a / 1000 * rate）导致截断；&& 与 & 混用、位运算误用、赋值被当作条件
+    - id: R2
+      severity: P0
+      category: 缺陷
+      name: 边界空值
+      hint: 空集合/null/越界
+      check: 循环边界差一，空集合/空数组/空串未防，可能为 null 的引用未判空，数组或字符串越界
+    - id: R3
+      severity: P0
+      category: 缺陷
+      name: 除零
+      hint: 除数为0
+      check: 除数或取模数可能为 0，int 乘法溢出，浮点用 == 比较
+    - id: R4
+      severity: P0
+      category: 缺陷
+      name: 并发事务
+      hint: 共享状态无同步/事务失效
+      check: 可变共享状态无同步，check-then-act 非原子，事务方法自调用导致失效
+    - id: R5
+      severity: P0
+      category: 缺陷
+      name: 异常处理
+      hint: 空catch吞异常
+      check: 空 catch 吞异常，catch 范围过宽，finally 中覆盖异常，异常信息丢失
+    - id: R6
+      severity: P0
+      category: 缺陷
+      name: 资源释放
+      hint: 流/连接未关闭
+      check: 流/连接未关闭，未用 try-with-resources，异常路径上资源泄漏
+    - id: R7
+      severity: P0
+      category: 安全
+      name: 注入
+      hint: SQL拼接/硬编码密钥
+      check: SQL/命令字符串拼接，路径拼接未校验，日志或硬编码中出现密码/密钥
+    - id: R8
+      severity: P2
+      category: 可维护性
+      name: 可维护性
+      hint: 仅严重误导才报
+      check: 明显重复的代码块，命名与含义不符，无解释的魔法值
+    - id: R9
+      severity: P1
+      category: 性能
+      name: 性能
+      hint: 循环内IO或重复编译正则
+      check: 循环内做 IO 或重复编译正则，大字符串低效拼接，无界集合增长

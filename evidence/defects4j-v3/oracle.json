@@ -1,0 +1,146 @@
+{
+  "diagnostic-csv-4": {
+    "split": "diagnostic",
+    "evidence": "https://github.com/rjust/defects4j/blob/v3.0.1/framework/projects/Csv/trigger_tests/4",
+    "issue": "https://issues.apache.org/jira/browse/CSV-100",
+    "finding": "Copy construction throws when headerMap is null.",
+    "file": "src/main/java/org/apache/commons/csv/CSVParser.java",
+    "method": "getHeaderMap",
+    "trigger": "org.apache.commons.csv.CSVParserTest::testNoHeaderMap"
+  },
+  "diagnostic-csv-4-fixed": {
+    "split": "diagnostic",
+    "evidence": "https://github.com/rjust/defects4j/blob/v3.0.1/framework/projects/Csv/trigger_tests/4",
+    "issue": "https://issues.apache.org/jira/browse/CSV-100",
+    "finding": "",
+    "file": "src/main/java/org/apache/commons/csv/CSVParser.java",
+    "method": "getHeaderMap",
+    "trigger": "org.apache.commons.csv.CSVParserTest::testNoHeaderMap"
+  },
+  "diagnostic-csv-6": {
+    "split": "diagnostic",
+    "evidence": "https://github.com/rjust/defects4j/blob/v3.0.1/framework/projects/Csv/trigger_tests/6",
+    "issue": "https://issues.apache.org/jira/browse/CSV-111",
+    "finding": "A record shorter than its header reads values outside the array.",
+    "file": "src/main/java/org/apache/commons/csv/CSVRecord.java",
+    "method": "putIn",
+    "trigger": "org.apache.commons.csv.CSVRecordTest::testToMapWithShortRecord"
+  },
+  "diagnostic-csv-6-fixed": {
+    "split": "diagnostic",
+    "evidence": "https://github.com/rjust/defects4j/blob/v3.0.1/framework/projects/Csv/trigger_tests/6",
+    "issue": "https://issues.apache.org/jira/browse/CSV-111",
+    "finding": "",
+    "file": "src/main/java/org/apache/commons/csv/CSVRecord.java",
+    "method": "putIn",
+    "trigger": "org.apache.commons.csv.CSVRecordTest::testToMapWithShortRecord"
+  },
+  "diagnostic-csv-9": {
+    "split": "diagnostic",
+    "evidence": "https://github.com/rjust/defects4j/blob/v3.0.1/framework/projects/Csv/trigger_tests/9",
+    "issue": "https://issues.apache.org/jira/browse/CSV-118",
+    "finding": "A record without a header has a null mapping; mapping.entrySet() throws.",
+    "file": "src/main/java/org/apache/commons/csv/CSVRecord.java",
+    "method": "putIn",
+    "trigger": "org.apache.commons.csv.CSVRecordTest::testToMapWithNoHeader"
+  },
+  "diagnostic-csv-9-fixed": {
+    "split": "diagnostic",
+    "evidence": "https://github.com/rjust/defects4j/blob/v3.0.1/framework/projects/Csv/trigger_tests/9",
+    "issue": "https://issues.apache.org/jira/browse/CSV-118",
+    "finding": "",
+    "file": "src/main/java/org/apache/commons/csv/CSVRecord.java",
+    "method": "putIn",
+    "trigger": "org.apache.commons.csv.CSVRecordTest::testToMapWithNoHeader"
+  },
+  "holdout-jsoup-5": {
+    "split": "holdout",
+    "evidence": "https://github.com/rjust/defects4j/blob/v3.0.1/framework/projects/Jsoup/trigger_tests/5",
+    "issue": "https://github.com/jhy/jsoup/issues/32",
+    "finding": "The failed attribute parse consumes another character even when the tokenizer is at EOF.",
+    "file": "src/main/java/org/jsoup/parser/Parser.java",
+    "method": "parseAttribute",
+    "trigger": "org.jsoup.parser.ParserTest::parsesQuiteRoughAttributes"
+  },
+  "holdout-jsoup-5-fixed": {
+    "split": "holdout",
+    "evidence": "https://github.com/rjust/defects4j/blob/v3.0.1/framework/projects/Jsoup/trigger_tests/5",
+    "issue": "https://github.com/jhy/jsoup/issues/32",
+    "finding": "",
+    "file": "src/main/java/org/jsoup/parser/Parser.java",
+    "method": "parseAttribute",
+    "trigger": "org.jsoup.parser.ParserTest::parsesQuiteRoughAttributes"
+  },
+  "holdout-jsoup-8": {
+    "split": "holdout",
+    "evidence": "https://github.com/rjust/defects4j/blob/v3.0.1/framework/projects/Jsoup/trigger_tests/8",
+    "issue": "https://github.com/jhy/jsoup/issues/45",
+    "finding": "A parentless node can have no owner document; calling outputSettings on it throws.",
+    "file": "src/main/java/org/jsoup/nodes/Node.java",
+    "method": "outerHtml",
+    "trigger": "org.jsoup.nodes.ElementTest::parentlessToString"
+  },
+  "holdout-jsoup-8-fixed": {
+    "split": "holdout",
+    "evidence": "https://github.com/rjust/defects4j/blob/v3.0.1/framework/projects/Jsoup/trigger_tests/8",
+    "issue": "https://github.com/jhy/jsoup/issues/45",
+    "finding": "",
+    "file": "src/main/java/org/jsoup/nodes/Node.java",
+    "method": "outerHtml",
+    "trigger": "org.jsoup.nodes.ElementTest::parentlessToString"
+  },
+  "holdout-gson-6": {
+    "split": "holdout",
+    "evidence": "https://github.com/rjust/defects4j/blob/v3.0.1/framework/projects/Gson/trigger_tests/6",
+    "issue": "https://github.com/google/gson/pull/800",
+    "finding": "A factory is permitted to return null, then the unguarded nullSafe call throws.",
+    "file": "gson/src/main/java/com/google/gson/internal/bind/JsonAdapterAnnotationTypeAdapterFactory.java",
+    "method": "getTypeAdapter",
+    "trigger": "com.google.gson.regression.JsonAdapterNullSafeTest::testNullSafeBugDeserialize"
+  },
+  "holdout-gson-6-fixed": {
+    "split": "holdout",
+    "evidence": "https://github.com/rjust/defects4j/blob/v3.0.1/framework/projects/Gson/trigger_tests/6",
+    "issue": "https://github.com/google/gson/pull/800",
+    "finding": "",
+    "file": "gson/src/main/java/com/google/gson/internal/bind/JsonAdapterAnnotationTypeAdapterFactory.java",
+    "method": "getTypeAdapter",
+    "trigger": "com.google.gson.regression.JsonAdapterNullSafeTest::testNullSafeBugDeserialize"
+  },
+  "holdout-gson-9": {
+    "split": "holdout",
+    "evidence": "https://github.com/rjust/defects4j/blob/v3.0.1/framework/projects/Gson/trigger_tests/9",
+    "issue": "https://github.com/google/gson/pull/836",
+    "finding": "Removing the boxed Boolean overload from JsonWriter forces unboxing of null in direct calls.",
+    "file": "gson/src/main/java/com/google/gson/stream/JsonWriter.java",
+    "method": "value",
+    "trigger": "com.google.gson.stream.JsonWriterTest::testBoxedBooleans"
+  },
+  "holdout-gson-9-fixed": {
+    "split": "holdout",
+    "evidence": "https://github.com/rjust/defects4j/blob/v3.0.1/framework/projects/Gson/trigger_tests/9",
+    "issue": "https://github.com/google/gson/pull/836",
+    "finding": "",
+    "file": "gson/src/main/java/com/google/gson/stream/JsonWriter.java",
+    "method": "value",
+    "trigger": "com.google.gson.stream.JsonWriterTest::testBoxedBooleans"
+  },
+  "diagnostic-lang-6": {
+    "split": "diagnostic",
+    "evidence": "https://github.com/rjust/defects4j/blob/v3.0.1/framework/projects/Lang/trigger_tests/6",
+    "issue": "https://issues.apache.org/jira/browse/LANG-857",
+    "finding": "Reading the code point at the already advancing pos skips input and may go past the end.",
+    "file": "src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java",
+    "method": "translate",
+    "trigger": "org.apache.commons.lang3.StringUtilsTest::testEscapeSurrogatePairs"
+  },
+  "diagnostic-lang-6-fixed": {
+    "split": "diagnostic",
+    "evidence": "https://github.com/rjust/defects4j/blob/v3.0.1/framework/projects/Lang/trigger_tests/6",
+    "issue": "https://issues.apache.org/jira/browse/LANG-857",
+    "finding": "",
+    "file": "src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java",
+    "method": "translate",
+    "trigger": "org.apache.commons.lang3.StringUtilsTest::testEscapeSurrogatePairs"
+  }
+}

@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>code-review-agent</title>
+<style>
+  :root{
+    --bg:#5b93d6; --card:#ffffff; --ink:#1a1a1a; --muted:#5b5b55; --faint:#8c8c84;
+    --line:#c9c3b2; --line2:#8f8876;
+    --blue:#12468f; --blue-soft:#eaf1fb; --blue-line:#9db6d8;
+    --green:#0a6b2e; --green-soft:#eaf6ea; --green-line:#a9cda9;
+    --red:#a30000; --red-soft:#fbeceb; --red-line:#d8a6a2;
+    --amber:#8a5a00; --amber-soft:#fff6df; --amber-line:#d9c086;
+    --navy:#0a3a78;
+    --chrome:#e9e3d2; --chrome2:#f5f1e6; --face:#dcd8ca;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--ink);
+       background:var(--chrome2);
+       font-family:Tahoma,Verdana,"宋体",SimSun,"Microsoft YaHei",sans-serif;
+       font-size:12px;line-height:1.55;
+       display:flex;flex-direction:column;min-height:100vh}
+  .mono{font-family:"Courier New",Consolas,"Lucida Console",monospace}
+
+  /* 全屏复古应用：标题栏 / 工具条 / 内容区横贯视口，状态栏贴底 */
+  header{flex:none;width:100%;margin:0;padding:0;background:var(--card);
+         border:0;border-bottom:1px solid #061f47}
+  .head-inner{width:100%;margin:0;padding:7px 16px;display:flex;align-items:center;gap:9px;
+         background:linear-gradient(180deg,#1a559e 0%,#0a3470 100%);color:#fff;
+         border-bottom:1px solid #061f47}
+  .logo{width:20px;height:20px;border-radius:0;background:#f47b20;border:1px solid #9c4300;
+        box-shadow:1px 1px 0 rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;
+        font:bold 10px Tahoma,Verdana,sans-serif;color:#fff;letter-spacing:0}
+  .head-txt h1{margin:0;font-size:12px;font-weight:700;letter-spacing:.2px;color:#fff}
+  .head-right{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:11px;color:#d6e4f7}
+  .head-right input{width:170px;background:#fff;border:1px solid;
+        border-color:#6b6b6b #fff #fff #6b6b6b;color:#111;border-radius:0;
+        padding:2px 5px;font-size:11px;outline:none}
+  .head-right input:focus{outline:1px dotted #ffd27a;outline-offset:-3px}
+  .dot{width:8px;height:8px;border-radius:0;border:1px solid #061f47;background:#8a8a8a;display:inline-block}
+  .dot.ok{background:#22b14c}.dot.bad{background:#e02020}.dot.busy{background:#f2a20c}
+
+  nav{width:100%;margin:0;padding:6px 16px 0;display:flex;gap:3px;align-items:flex-end;
+      background:var(--chrome);border-top:1px solid #fff;border-bottom:1px solid #a9a18d}
+  nav button{background:var(--face);border:1px solid;border-color:#fff #6b6453 #6b6453 #fff;
+      box-shadow:1px 1px 0 rgba(0,0,0,.22);color:#222;padding:3px 14px 4px;font-size:12px;
+      cursor:pointer;font-family:inherit;border-radius:0;position:relative;top:1px}
+  nav button:hover{background:#efeade}
+  nav button.on{background:#fff;border-color:#6b6453 #fff #fff #6b6453;border-bottom-color:#fff;
+      box-shadow:none;color:var(--blue);font-weight:700;padding:4px 16px 5px;margin-bottom:-1px}
+
+  /* 面包屑信息条：只显示当前位置，不再重复放三个导航按钮 */
+  .crumbbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 18px;
+      background:var(--chrome2);border-bottom:1px solid #d3ccb9;font-size:11.5px;color:#4a4a44}
+  .crumbbar b{color:#222;font-weight:700}
+  .crumbbar .here{color:var(--blue);font-weight:700}
+  .crumbbar .sep{color:#b3ab96}
+  .crumbbar .spacer{flex:1}
+
+  .wrap{flex:1;width:100%;margin:0;padding:16px 20px 0;background:#fff;
+        border:0;display:flex;flex-direction:column}
+  .page{display:none;width:100%;max-width:1680px;margin:0 auto}
+  .page.on{display:block}
+  .grid{display:grid;grid-template-columns:minmax(320px,440px) minmax(0,1fr);gap:12px;align-items:start}
+  .grid > div:last-child{display:flex;flex-direction:column}
+  #resultCard{flex:1}
+  @media(max-width:980px){.grid{grid-template-columns:1fr}}
+  @media(max-width:700px){.head-right{display:none}}
+  .card{background:var(--card);border:1px solid #8f8876;border-radius:0;padding:12px 14px;margin-bottom:14px;
+        box-shadow:inset 1px 1px 0 #fff,1px 1px 0 rgba(0,0,0,.16)}
+  .card h2{margin:-12px -14px 10px;padding:5px 10px;font-size:12px;font-weight:700;color:#1a2a45;
+        background:linear-gradient(180deg,#f3efe3,#e5dfcd);border-bottom:1px solid #b6ae99}
+  .card .sub{margin:0 0 12px;font-size:11.5px;color:var(--muted)}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .seg{display:inline-flex;border:1px solid #8f8876;background:var(--chrome);padding:2px;gap:2px;margin-bottom:12px}
+  .seg button{border:1px solid transparent;background:transparent;padding:3px 12px;font-size:11.5px;
+        cursor:pointer;color:var(--muted);font-family:inherit;border-radius:0}
+  .seg button.on{background:#fff;border-color:#fff #6b6453 #6b6453 #fff;color:var(--blue);
+        font-weight:700;box-shadow:1px 1px 0 rgba(0,0,0,.15)}
+  label.fld{display:block;font-size:11.5px;color:#333;margin:0 0 4px;font-weight:700}
+  input.txt,select.txt,textarea{width:100%;border:1px solid;border-color:#7d7d7d #fff #fff #7d7d7d;
+        border-radius:0;padding:5px 7px;font-size:12px;color:var(--ink);background:#fff;
+        outline:none;font-family:inherit;box-shadow:inset 1px 1px 0 #c8c8c8}
+  input.txt:focus,select.txt:focus,textarea:focus{outline:1px dotted var(--blue);outline-offset:-4px}
+  textarea{min-height:270px;resize:vertical;font-family:"Courier New",Consolas,monospace;
+        font-size:11.5px;line-height:1.5;white-space:pre;overflow:auto}
+  textarea.small{min-height:84px;font-size:11.5px;white-space:pre-wrap}
+  .btn{border:1px solid;border-color:#ffffff #6b6455 #6b6455 #ffffff;background:var(--face);
+        color:#1a1a1a;border-radius:0;padding:5px 12px;font-size:12px;cursor:pointer;
+        font-family:inherit;box-shadow:1px 1px 0 rgba(0,0,0,.28)}
+  .btn:hover{background:#e9e5d7}
+  .btn:active{border-color:#6b6455 #ffffff #ffffff #6b6455;box-shadow:none;padding:6px 11px 4px 13px}
+  .btn.pri{background:var(--blue);border-color:#7093c4 #061f47 #061f47 #7093c4;color:#fff;font-weight:700}
+  .btn.pri:hover{background:#1a559e}
+  .btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+  .btn.sm{padding:3px 9px;font-size:11.5px}
+  .btn.sm:active{padding:4px 8px 2px 10px}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:9px;line-height:1.6}
+  .banner{border:1px solid;border-radius:0;padding:7px 10px;font-size:11.5px;margin-bottom:10px;
+        display:none;line-height:1.6}
+  .banner.on{display:block}
+  .banner.err{background:var(--red-soft);border-color:var(--red-line);color:#7d0000}
+  .banner.info{background:var(--blue-soft);border-color:var(--blue-line);color:#0a3a78}
+  .banner.warn{background:var(--amber-soft);border-color:var(--amber-line);color:#6b4a00}
+  .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  #trendMetrics > .callout{grid-column:1/-1;margin-top:0!important}
+  @media(min-width:1020px){#trendMetrics{grid-template-columns:repeat(5,minmax(0,1fr))}}
+  @media(max-width:700px){.metrics{grid-template-columns:repeat(2,1fr)}}
+  .metric{background:var(--card);border:1px solid #8f8876;border-radius:0;padding:8px 10px;
+        box-shadow:inset 1px 1px 0 #fff,1px 1px 0 rgba(0,0,0,.16)}
+  .metric .k{font-size:11px;color:var(--muted)}
+  .metric .v{font-size:21px;font-weight:700;margin-top:2px;letter-spacing:-.5px;
+        font-family:Tahoma,"Courier New",monospace}
+  .metric .n{font-size:10.5px;color:var(--faint);margin-top:1px}
+  .v.good{color:var(--green)}.v.bad{color:var(--red)}.v.warn{color:var(--amber)}.v.blue{color:var(--blue)}
+  .zones-head{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+  .pill{border:1px solid #a9a18d;border-radius:0;padding:2px 9px;font-size:11.5px;
+        box-shadow:1px 1px 0 rgba(0,0,0,.12);background:var(--chrome2);color:#333}
+  .pill.pass{background:var(--green-soft);border-color:var(--green-line);color:var(--green)}
+  .pill.unv{background:var(--amber-soft);border-color:var(--amber-line);color:var(--amber)}
+  .pill.rej{background:var(--red-soft);border-color:var(--red-line);color:var(--red)}
+  .pill.gray{background:var(--chrome2);color:var(--muted)}
+  .zone{margin-bottom:18px}
+  .zone-title{font-size:12px;font-weight:700;margin:0 0 8px;padding-bottom:4px;color:#25324a;
+        border-bottom:1px solid var(--line);display:flex;align-items:center;gap:7px}
+  .zone-title .bar{width:7px;height:10px;border-radius:0;border:1px solid rgba(0,0,0,.25)}
+  .finding{border:1px solid var(--line);border-left:3px solid var(--line2);border-radius:0;
+        padding:8px 10px;margin-bottom:7px;background:#fff;box-shadow:1px 1px 0 rgba(0,0,0,.08)}
+  .finding.pass{border-left-color:var(--green)}
+  .finding.unv{border-left-color:var(--amber)}
+  .finding.rej{border-left-color:var(--red);background:#fdf8f7}
+  .f-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+  .finding.fp-marked{opacity:.72}
+  .fp-btn{flex-shrink:0}
+  .fp-btn[data-v="fp"]{margin-left:auto}
+  .fp-btn.on{outline:1px solid currentColor;font-weight:700}
+  .fp-btn[data-v="ok"].on{color:var(--green)}
+  .fp-btn[data-v="fp"].on{color:var(--red)}
+  .badge{font-size:11px;padding:1px 6px;border-radius:0;font-weight:700;letter-spacing:0;
+        border:1px solid #c9c3b2;background:var(--chrome2);color:#333}
+  .badge.rule{background:#e7ecf7;color:#123b7a;border-color:#a9b9d8}
+  .badge.p0{background:var(--red-soft);color:var(--red);border-color:var(--red-line)}
+  .badge.p1{background:var(--amber-soft);color:var(--amber);border-color:var(--amber-line)}
+  .badge.p2{background:var(--blue-soft);color:var(--blue);border-color:var(--blue-line)}
+  .badge.px{background:var(--chrome2);color:var(--muted)}
+  .badge.file,.badge.meth{background:#f4f2ea;color:var(--muted);font-weight:400}
+  .f-body{font-size:12px;line-height:1.6;word-break:break-word}
+  .f-reason{font-size:11.5px;color:var(--red);margin-top:7px;padding-top:7px;
+        border-top:1px dashed var(--red-line);line-height:1.55}
+  .empty{color:var(--muted);font-size:12px;padding:16px;text-align:center;
+        border:1px dashed #a9a18d;border-radius:0;background:#f8f6ef}
+  .note{background:var(--chrome2);border:1px solid var(--line);border-radius:0;padding:6px 9px;
+        font-size:11.5px;color:#4a4a44;margin-bottom:6px;line-height:1.6}
+  .note b{color:var(--blue);font-weight:700}
+  details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+  summary{cursor:pointer;font-size:11.5px;color:var(--blue);text-decoration:underline}
+  pre.raw{background:#0a2246;color:#dbe6f4;border:1px solid;border-color:#555 #fff #fff #555;
+        border-radius:0;padding:11px;overflow:auto;font-size:11px;line-height:1.6;
+        font-family:"Courier New",Consolas,monospace;white-space:pre-wrap;word-break:break-word;max-height:420px}
+  table{width:100%;border-collapse:collapse;font-size:11.5px}
+  th,td{padding:5px 8px;border:1px solid var(--line);text-align:left;white-space:nowrap}
+  th{color:#333;font-weight:700;background:var(--chrome)}
+  td.num{text-align:center;font-variant-numeric:tabular-nums}
+  .cell{border:1px solid #b0a88f;border-radius:0;padding:1px 6px;display:inline-block;
+        font-size:11px;font-weight:700;box-shadow:1px 1px 0 rgba(0,0,0,.10)}
+  .cell.full{background:var(--green-soft);color:var(--green)}
+  .cell.mid{background:var(--amber-soft);color:var(--amber)}
+  .cell.low{background:var(--red-soft);color:var(--red)}
+  .cell.none{background:#eeeae0;color:var(--faint)}
+  .cell.fp{outline:2px solid var(--red);box-shadow:none}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin:2px 0 12px}
+  .legend span{display:flex;align-items:center;gap:5px}
+  .swatch{width:10px;height:10px;border-radius:0;border:1px solid #7d7d7d;display:inline-block}
+  .chart-box{overflow-x:auto;border:1px solid;border-color:#7d7d7d #fff #fff #7d7d7d;background:#fff;padding:4px}
+  .chart-box svg{display:block;min-width:700px;width:100%;height:auto}
+  .two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  @media(max-width:900px){.two-col{grid-template-columns:1fr}}
+  .kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dotted var(--line);font-size:12px}
+  .kv:last-child{border-bottom:none}
+  .kv span:first-child{color:var(--muted)}
+  .diff-list{font-size:11.5px;line-height:1.7;margin:6px 0 0;padding-left:18px}
+  .diff-list li{margin-bottom:2px}
+  .plus{color:var(--red)}.minus{color:var(--green)}
+  .flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  @media(max-width:800px){.flow{grid-template-columns:1fr}}
+  .step{border:1px solid #8f8876;border-radius:0;padding:11px;background:var(--chrome2);
+        box-shadow:1px 1px 0 rgba(0,0,0,.14)}
+  .step .n{font-size:10.5px;color:var(--blue);font-weight:700;letter-spacing:.6px}
+  .step h3{margin:4px 0 5px;font-size:12px;font-weight:700}
+  .step p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.6}
+  .callout{border-left:3px solid var(--blue);background:var(--blue-soft);padding:9px 11px;
+        border-radius:0;font-size:12px;line-height:1.7;color:#123b7a;margin-bottom:12px}
+  .tag{display:inline-block;background:#e7ecf7;color:#123b7a;border:1px solid #a9b9d8;
+        border-radius:0;padding:0 5px;font-size:11px}
+  .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+  .htab{margin-top:6px}
+  .snip{white-space:normal;word-break:break-all;font-family:"Courier New",Consolas,monospace;font-size:10.5px}
+  .foot{width:100%;max-width:1680px;margin:24px auto 12px;text-align:center;
+        color:var(--faint);font-size:11px;border-top:1px solid var(--line);padding-top:10px}
+  .statusbar{display:flex;gap:3px;margin-top:auto;margin-left:-20px;margin-right:-20px;
+        padding:3px 4px;background:var(--chrome);border-top:1px solid #fff}
+  .sb-cell{border:1px solid;border-color:#a9a18d #fff #fff #a9a18d;padding:2px 8px;
+        font-size:11px;color:#333;background:var(--face);white-space:nowrap}
+  .sb-cell:first-child{flex:1}
+  /* ---- Win98 复古评审进度条（等待模型期间轮询 /api/review/progress）---- */
+  #progOverlay{position:fixed;inset:0;background:rgba(60,50,30,.28);
+        display:none;align-items:center;justify-content:center;z-index:999}
+  .prog98{width:432px;background:#c0c0c0;border:2px solid;
+        border-color:#dfdfdf #404040 #404040 #dfdfdf;
+        box-shadow:3px 3px 0 rgba(0,0,0,.35);color:#000;
+        font:12px/1.5 "Segoe UI","MS Sans Serif",sans-serif}
+  .prog98-title{display:flex;align-items:center;justify-content:space-between;
+        background:#000080;color:#fff;padding:3px 4px 3px 8px;font-weight:700}
+  .prog98-title button{width:22px;height:19px;background:#c0c0c0;color:#000;font-weight:700;
+        border:2px solid;border-color:#fff #404040 #404040 #fff;line-height:1;cursor:pointer}
+  .prog98-title button:active{border-color:#404040 #fff #fff #404040}
+  .prog98-body{padding:14px 14px 12px}
+  .prog98-stage{margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .prog98-bar{display:flex;align-items:center;background:#fff;height:27px;padding:2px 8px;
+        border:2px solid;border-color:#808080 #fff #fff #808080;gap:10px}
+  .prog98-segs{display:flex;gap:2px;height:17px;flex:0 0 auto}
+  .prog98-segs i{width:9px;background:transparent}
+  .prog98-segs i.on{background:#000080}
+  .prog98-pct{font-weight:700}
+  .prog98-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;color:#333}
+  .prog98-foot button{min-width:92px;padding:3px 14px;background:#c0c0c0;color:#000;cursor:pointer;
+        border:2px solid;border-color:#fff #404040 #404040 #fff}
+  .prog98-foot button:active{border-color:#404040 #fff #fff #404040}
+  /* ---- 最近使用仓库：一行小 chip，点路径填回输入框，点 × 从列表移除 ---- */
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+  .chips:empty{display:none}
+  .chips .chip{display:inline-flex;align-items:stretch;background:#f4f2ea;
+        border:1px solid;border-color:#fff #8d8778 #8d8778 #fff;max-width:400px}
+  .chips .chip > button{font:11.5px/1 "Segoe UI","MS Sans Serif",sans-serif;
+        background:transparent;border:0;cursor:pointer;color:#333;padding:4px 6px 3px}
+  .chips .chip > button.pick{max-width:330px;white-space:nowrap;overflow:hidden;
+        text-overflow:ellipsis;direction:ltr;text-align:left}
+  .chips .chip > button.pick:hover{background:#e9e5d7}
+  .chips .chip > button.x{border-left:1px solid #ddd8c8;color:#8a5a12;font-weight:700;padding:4px 6px 3px}
+  .chips .chip > button.x:hover{background:#f3d9d9;color:#a30000}
+  .chips .chip-lab{font-size:11px;color:#8d8778;margin-right:2px}
+  /* ---- 仓库目录选择器（/api/review/browse 列目录，样式沿用上面的 Win98 对话框）---- */
+  #pickOverlay{position:fixed;inset:0;background:rgba(60,50,30,.28);
+        display:none;align-items:center;justify-content:center;z-index:1000}
+  .pick98{width:560px;max-width:92vw;background:#c0c0c0;border:2px solid;
+        border-color:#dfdfdf #404040 #404040 #dfdfdf;
+        box-shadow:3px 3px 0 rgba(0,0,0,.35);color:#000;
+        font:12px/1.5 "Segoe UI","MS Sans Serif",sans-serif}
+  .pick98-path{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+  .pick98-path input{flex:1;font-family:Consolas,monospace;font-size:11.5px}
+  .pick98-list{height:300px;overflow:auto;background:#fff;border:2px solid;
+        border-color:#808080 #fff #fff #808080;padding:2px}
+  .pick98-row{display:flex;align-items:center;gap:8px;padding:3px 6px;cursor:pointer;white-space:nowrap}
+  .pick98-row:hover{background:#e8f0fb}
+  .pick98-row.sel{background:#000080;color:#fff}
+  .pick98-row .ico{width:16px;text-align:center;flex:0 0 auto}
+  .pick98-row .nm{overflow:hidden;text-overflow:ellipsis}
+  .pick98-row .tag-git{margin-left:auto;font-size:10px;padding:1px 5px;background:#e8f2e4;
+        color:#0a6b2e;border:1px solid #b9d6b2;flex:0 0 auto}
+  .pick98-row.sel .tag-git{background:#2b4a7a;color:#dbe6f5;border-color:#4a6b9a}
+  .pick98-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+  .pick98-foot button{min-width:92px;padding:3px 14px;background:#c0c0c0;color:#000;cursor:pointer;
+        border:2px solid;border-color:#fff #404040 #404040 #fff}
+  .pick98-foot button:active{border-color:#404040 #fff #fff #404040}
+  .pick98-err{color:#a30000;padding:10px;font-size:11.5px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-inner">
+    <div class="logo">CR</div>
+    <div class="head-txt">
+      <h1>code-review-agent</h1>
+    </div>
+    <div class="head-right">
+      <span class="dot" id="statusDot"></span><span id="statusTxt">未连接</span>
+      <input id="apiBase" class="mono" placeholder="http://localhost:8080" title="留空时自动判断：同源用相对路径，本地文件用 8080">
+    </div>
+  </div>
+  <nav>
+    <button class="on" data-page="review">评审工作台</button>
+    <button data-page="trend">评测趋势</button>
+    <button data-page="about">架构与口径</button>
+  </nav>
+  <div class="crumbbar">
+    <b>位置:</b> <span class="here" id="crumbNow">评审工作台</span>
+    <span class="spacer"></span>
+    <span>code-review-agent v1.0</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="page on" id="page-review">
+    <div class="banner" id="modeBanner"></div>
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>输入待评审的变更</h2>
+          <p class="sub">粘贴补丁，或选择本机仓库以补充方法和调用上下文。</p>
+          <div class="seg" id="modeSeg">
+            <button class="on" data-mode="diff">diff 文本</button>
+            <button data-mode="repo">本地仓库路径</button>
+          </div>
+          <div id="mode-diff">
+            <label class="fld" for="diffInput">粘贴 unified diff（含 <span class="mono">diff --git</span> 头）</label>
+            <textarea id="diffInput" spellcheck="false"></textarea>
+            <div class="row" style="margin-top:10px">
+              <select class="txt" id="sampleSel" style="width:auto;min-width:210px">
+                <option value="">载入示例 diff…</option>
+                <option value="sql">示例 ① SQL 注入 + 空集合</option>
+                <option value="mixed">示例 ② 除零 + 循环正则 + 魔法值</option>
+                <option value="clean">示例 ③ 干净代码（应无意见）</option>
+              </select>
+            </div>
+          </div>
+          <div id="mode-repo" style="display:none">
+            <label class="fld" for="repoInput">仓库绝对路径（已跟踪文件的未暂存修改）</label>
+            <div class="row" style="gap:8px;align-items:stretch">
+              <input class="txt mono" id="repoInput" placeholder="D:/projects/example-repository" style="flex:1">
+              <button class="btn" id="btnBrowse" type="button" title="调起系统的「选择文件夹」对话框，选完自动定位真实路径">浏览…</button>
+            </div>
+            <!-- 藏起来的目录选择器：调起系统原生「选择文件夹」对话框。
+                 注意浏览器只给相对路径（webkitRelativePath），绝对路径由本机服务反查补上。 -->
+            <input type="file" id="dirPicker" webkitdirectory directory multiple style="display:none">
+            <div class="chips" id="repoRecent"></div>
+            <p class="hint">仓库模式会用本地 AST 核对标识符、计算真实行号，比纯 diff 模式多一层证据。
+              「浏览…」弹的是系统对话框；浏览器拿不到绝对路径，所以选完由本机服务按文件夹名与结构反查，
+              唯一命中就直接填，找不到会打开目录窗口让你挑，也可以直接把路径粘到上面的输入框。</p>
+          </div>
+          <div class="row" style="margin-top:14px">
+            <button class="btn pri" id="btnReview">开始评审</button>
+            <button class="btn" id="btnEval">跑一次埋雷评测</button>
+            <button class="btn" id="btnClear">清空</button>
+          </div>
+          <p class="hint" id="runHint">评审与评测共用一个任务槽。模型运行期间请保持页面打开。</p>
+        </div>
+        <div class="card">
+          <h2>阅读报告</h2>
+          <p class="sub">优先检查覆盖范围，再核对每条建议。</p>
+          <div class="kv"><span>① 已核实</span><span>检查触发条件与建议是否一致</span></div>
+          <div class="kv"><span>② 未核实</span><span>结合完整方法和调用契约判断</span></div>
+          <div class="kv"><span>③ 已拒绝</span><span>展开查看校验未通过的原因</span></div>
+          <div class="kv"><span>④ 评测趋势</span><span>新结果自动追加到趋势图</span></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="banner" id="reviewBanner"></div>
+        <div class="card" id="resultCard">
+          <h2>评审结果</h2>
+          <p class="sub" id="resultSub">尚未运行。左侧粘贴 diff 或填入仓库路径后点「开始评审」。</p>
+          <div id="resultBody"><div class="empty">等待评审结果</div></div>
+        </div>
+        <div class="card" id="historyCard">
+          <h2>方法体变化采纳推断（Outdated Rate）</h2>
+          <p class="sub">记录每条意见的「文件:真实行号:代码片段」，下次评审同一仓库时检查那段代码是否已被改掉——改掉即视为采纳。需先在左侧填入仓库路径并至少评审过一次。</p>
+          <div class="row" style="margin-top:10px">
+            <button class="btn sm" id="btnHistory">查采纳反馈</button>
+            <span class="hint" id="historyHint">读取左侧仓库路径</span>
+          </div>
+          <div id="historyBody" style="margin-top:12px"><div class="empty">尚未查询</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-trend">
+    <div class="banner warn on">
+      口径提醒：期望雷数变过四次（4 case / 15 雷 → 5 case / 22 雷 → 2 case / 15 雷 → 2 case / 17 雷；17 雷口径补入了 c07/c08 各一条 R6 JDBC 泄漏雷）。<b>跨阶段 recall 不可直接比较</b>，图上已用底色分段。判断改动是否有效，只看同口径内的连续轮次与精度是否稳在 1.000。
+    </div>
+    <div class="metrics" id="trendMetrics"></div>
+    <div class="card">
+      <h2>召回 / 精度趋势</h2>
+      <p class="sub">蓝线 = recall，绿线 = 位置精确率（只比对规则 + 文件 + 方法），底部红柱 = 误报条数（右轴）。点图上的圆点看该轮详情。位置命中不代表结论说对；内容准确率 = 人工确认属实 / 人工核过的意见（属实+误报），未核过的不计入，一条没核时显示「—」。标注「手动 · c08」的点位是前端手动评审：diff 与评测用例一致时按同一套严格口径打分，不一致的只存档不画点。</p>
+      <div class="legend">
+        <span><i class="swatch" style="background:#12468f"></i>recall</span>
+        <span><i class="swatch" style="background:#0a6b2e"></i>位置精确率</span>
+        <span><i class="swatch" style="background:#a30000"></i>误报数</span>
+        <span><i class="swatch" style="background:#e4ecf8"></i>口径分段</span>
+      </div>
+      <div class="chart-box" id="trendChart"></div>
+      <div id="roundDetail"></div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <h2>逐用例命中热力表</h2>
+        <p class="sub">格子为 命中/期望；红框表示该轮该用例有误报，<span class="cell none">—</span> 表示该用例当时不在评测集。</p>
+        <div style="overflow:auto;max-height:430px"><table id="heatTable"></table></div>
+      </div>
+      <div class="card">
+        <h2>两轮对比</h2>
+        <p class="sub">选两轮，看漏报是怎么轮换的、误报有没有消失。</p>
+        <div class="row" style="margin-bottom:14px">
+          <select class="txt" id="cmpA" style="width:auto;flex:1"></select>
+          <span style="color:var(--faint)">→</span>
+          <select class="txt" id="cmpB" style="width:auto;flex:1"></select>
+        </div>
+        <div id="cmpResult"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>追加新报告</h2>
+      <p class="sub">每跑一次 <span class="mono">/api/review/eval</span> 会落盘一份 <span class="mono">eval-report-*.json</span>。在这里选文件或粘贴内容，即可追加到趋势图（只存在当前页面内存中）。</p>
+      <div class="two-col">
+        <div>
+          <label class="fld" for="importFile">选择报告 JSON（可多选）</label>
+          <input class="txt" type="file" id="importFile" accept=".json,application/json" multiple>
+          <p class="hint">也可直接点工作台的「跑一次埋雷评测」，结果会自动追加，无需手动导入。</p>
+        </div>
+        <div>
+          <label class="fld" for="importText">或粘贴单个报告 JSON</label>
+          <textarea class="small mono" id="importText" placeholder='{"timestamp": "...", "cases": [...], "recall": ...}'></textarea>
+          <div class="row" style="margin-top:8px">
+            <button class="btn sm" id="btnImport">追加</button>
+            <button class="btn sm" id="btnExport">导出当前摘要</button>
+            <button class="btn sm" id="btnReset">恢复内置 12 轮</button>
+          </div>
+        </div>
+      </div>
+      <div class="banner" id="importBanner" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h2>手动评审存档</h2>
+      <p class="sub">每次在前端点「开始评审」都会落盘一份 <span class="mono">review-report-*.json</span>。diff 与评测用例一致时顺手按严格口径（规则 + 文件 + 方法）打分，并以「手动」点位画进上面的趋势图；不一致的只存档、不计分。</p>
+      <div style="overflow:auto;max-height:340px"><table id="manualTable"></table></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-about">
+    <div class="card">
+      <h2>一句话原理</h2>
+      <div class="callout"><b>AI 只负责提候选；凡是能由程序判定的，一律不给 AI 判。</b><br>
+      模型提出风险和修复建议，程序核对代码实体与证据，开发者结合业务契约判断是否采纳。</div>
+      <div class="flow">
+        <div class="step"><div class="n">STEP 01 · AI</div><h3>提候选</h3><p>主调用分析预算内的 diff，再按可疑度逐个补问单方法。AI 输出规则编号 + 文件名 + 方法名 + 描述。</p></div>
+        <div class="step"><div class="n">STEP 02 · 程序</div><h3>按方法查证</h3><p>只取 AI 指认的那一个方法体，核对实体归属与规则形态。对不上就打回 × 区，不采信。</p></div>
+        <div class="step"><div class="n">STEP 03 · 程序</div><h3>确定性直报</h3><p>程序检测空 catch、魔法值及部分已删除的保护条件。证据不完整时提示人工复核。</p></div>
+      </div>
+      <p class="hint">示例：一个文件内有两个方法，只有其中一个执行数据库查询。核验会尽量把证据限定在被评论的方法内，避免把相邻方法的问题归到这里。</p>
+    </div>
+    <div class="card">
+      <h2>9 条规则与严重度</h2>
+      <p class="sub">严重度由规则类别确定性映射，不让 7B 自评。R5 / R8 已由程序直报接管。</p>
+      <table id="ruleTable"></table>
+    </div>
+    <div class="card">
+      <h2>当前结论与口径</h2>
+      <div class="two-col">
+        <div>
+          <div class="kv"><span>评测集</span><span>8 个内置用例 · 57 个预期位置</span></div>
+          <div class="kv"><span>c07-large-pr</span><span>2 文件 · 114 行 · 18 方法 · 9 雷</span></div>
+          <div class="kv"><span>c08-inventory-pr</span><span>3 文件跨包 · 151 行 · 23 方法 · 8 雷</span></div>
+          <div class="kv"><span>c09-orderhub-repo</span><span>7 文件跨包 · 197 行 · 11 雷 + 5 干净对照</span></div>
+          <div class="kv"><span>位置精确率</span><span>严格位置命中数 / 已核实意见数</span></div>
+          <div class="kv"><span>内容准确率</span><span>人工确认属实 / 人工核过的意见；靠意见卡片上的「确认属实 / 标记误报」标注，未核不计分母</span></div>
+          <div class="kv"><span>召回</span><span>严格位置命中数 / 预期位置数</span></div>
+          <div class="kv"><span>补问上限</span><span>6 个方法目标 + 4 个规则目标</span></div>
+        </div>
+        <div>
+          <p class="hint" style="margin-top:0">
+          <b>怎样比较两次评测？</b><br>
+          先确认题集版本、模型和评分方式一致。内置用例分为压力测试、仓库变更和留出组。不同组的结果分开看。<br><br>
+          <b>为什么还要检查正文？</b><br>
+          如果风险是整数除法截断，工具即使命中了正确方法，也可能误建议修改比较运算符。位置和内容要分别核对。<br><br>
+          <b>如何排查漏报？</b><br>
+          查看报告中的截断提示、跳过的方法、无有效意见的补问和被拒理由，区分未覆盖、模型沉默和校验拦截。
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>使用方式</h2>
+      <p class="hint" style="margin-top:0">
+      ① 启动服务：<span class="mono">mvn spring-boot:run</span>，浏览器打开 <span class="mono">http://localhost:8080/</span>（本页由后端静态资源提供，同源调用接口，无需跨域配置）。<br>
+      ② 本地直接双击本 HTML 也能看趋势与历史；评审按钮会指向 <span class="mono">http://localhost:8080</span>，若被浏览器跨域拦截，请改用 ① 的方式打开。<br>
+      ③ 模型需在线：<span class="mono">ollama pull qwen2.5-coder:7b</span>，服务默认连 <span class="mono">localhost:11434</span>。<br>
+      ④ 评审、评测与人工标注会在本机存档，请妥善保管包含代码和路径的报告。
+      </p>
+    </div>
+  </section>
+
+  <div class="foot">code-review-agent · 演示界面 · 单文件静态页，零后端改动</div>
+  <div class="statusbar">
+    <span class="sb-cell" id="sbStatus">就绪</span>
+    <span class="sb-cell">qwen2.5-coder:7b · localhost:11434</span>
+    <span class="sb-cell">2 case / 17 雷 · 精度 1.000</span>
+  </div>
+</div>
+
+<!-- Win98 复古评审进度条：评审等待期每 0.7s 轮询 /api/review/progress -->
+<div id="progOverlay">
+  <div class="prog98">
+    <div class="prog98-title"><span id="prog98Title">评审中 (0%)</span><button id="prog98Close" title="最小化（评审继续在后台进行）">×</button></div>
+    <div class="prog98-body">
+      <div class="prog98-stage" id="prog98Stage">准备中…</div>
+      <div class="prog98-bar"><div class="prog98-segs" id="prog98Segs"></div><span class="prog98-pct" id="prog98Pct">0%</span></div>
+      <div class="prog98-foot"><span id="prog98Elapsed">已用 0 秒</span><button id="prog98Cancel">取消</button></div>
+    </div>
+  </div>
+</div>
+<!-- 仓库文件夹选择器：浏览器永远拿不到真实绝对路径，所以由本机服务 /api/review/browse 列目录 -->
+<div id="pickOverlay">
+  <div class="pick98">
+    <div class="prog98-title"><span>选择仓库文件夹</span><button id="pickClose" title="关闭">×</button></div>
+    <div class="prog98-body">
+      <div class="pick98-path">
+        <input class="txt mono" id="pickPath" placeholder="C:/" spellcheck="false">
+        <button class="btn sm" id="pickUp" type="button">上一级</button>
+        <button class="btn sm" id="pickGo" type="button">转到</button>
+      </div>
+      <div class="pick98-list" id="pickList"></div>
+      <div class="pick98-foot">
+        <span class="hint" id="pickHint" style="margin:0">双击进入文件夹；标 git 的才是仓库</span>
+        <span style="display:flex;gap:8px">
+          <button id="pickCancel" type="button">取消</button>
+          <button id="pickOk" type="button">选此文件夹</button>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const RULES = {
+  R1:['运算符语义','P0'], R2:['边界空值','P0'], R3:['除零','P0'],
+  R4:['并发事务','P0'], R5:['异常处理','P0'], R6:['资源释放','P0'],
+  R7:['注入','P0'], R8:['可维护性','P2'], R9:['性能','P1']
+};
+const CASE_SHORT = {
+  'c04-sql-inject':'c04','c05-regex-in-loop':'c05','c06-multi-severity':'c06',
+  'c07-large-pr':'c07','c08-inventory-pr':'c08','c09-orderhub-repo':'c09',
+  'c10-clinic-repo':'c10','c11-clinic-data':'c11'
+};
+const SAMPLES = {
+sql:
+`diff --git a/src/main/java/demo/UserDao.java b/src/main/java/demo/UserDao.java
+--- a/src/main/java/demo/UserDao.java
++++ b/src/main/java/demo/UserDao.java
+@@ -0,0 +1,14 @@
++package demo;
++
++public class UserDao {
++    public User queryUser(String name) {
++        String sql = "select * from t_user where name = '" + name + "'";
++        return jdbc.queryForObject(sql, User.class);
++    }
++
++    public User first(List<User> users) {
++        return users.get(0);
++    }
++}
+`,
+mixed:
+`diff --git a/src/main/java/demo/ReportService.java b/src/main/java/demo/ReportService.java
+--- a/src/main/java/demo/ReportService.java
++++ b/src/main/java/demo/ReportService.java
+@@ -0,0 +1,18 @@
++package demo;
++
++public class ReportService {
++    public double ratio(int total, int count) {
++        return total / count;
++    }
++
++    public boolean matches(List<String> lines, String tag) {
++        for (String line : lines) {
++            if (Pattern.compile(tag).matcher(line).find()) return true;
++        }
++        return false;
++    }
++
++    public String statusLabel(int status) {
++        return status == 3 ? "已发货" : "待处理";
++    }
++}
+`,
+clean:
+`diff --git a/src/main/java/demo/PriceUtil.java b/src/main/java/demo/PriceUtil.java
+--- a/src/main/java/demo/PriceUtil.java
++++ b/src/main/java/demo/PriceUtil.java
+@@ -0,0 +1,10 @@
++package demo;
++
++public class PriceUtil {
++    private static final BigDecimal RATE = new BigDecimal("0.95");
++
++    public BigDecimal discount(BigDecimal origin) {
++        return origin.multiply(RATE);
++    }
++}
+`
+};
+
+const HISTORY = [
+  {"t":"2026-11-10T16:01:46.739259200Z","e":15,"h":11,"fp":0,"r":0.7333,"p":1.0,"s":92.3,"c":[{"case":"c04-sql-inject","group":"baseline","diffLines":16,"methodCount":1,"elapsedMs":2559,"expectedCount":1,"hits":1,"falsePositives":0,"missed":[],"rejectedCount":0},{"case":"c05-regex-in-loop","group":"baseline","diffLines":18,"methodCount":1,"elapsedMs":4884,"expectedCount":1,"hits":1,"falsePositives":0,"missed":[],"rejectedCount":0},{"case":"c06-multi-severity","group":"baseline","diffLines":36,"methodCount":5,"elapsedMs":17154,"expectedCount":5,"hits":3,"falsePositives":0,"missed":["R3 OrderService.java average","R8 OrderService.java canShip"],"rejectedCount":0},{"case":"c07-large-pr","group":"stress","diffLines":114,"methodCount":18,"elapsedMs":67747,"expectedCount":8,"hits":6,"falsePositives":0,"missed":["R8 OrderReportService.java statusLabel","R2 OrderExportDao.java headOf"],"rejectedCount":3}]},
+  {"t":"2026-11-10T16:02:39.172873800Z","e":15,"h":12,"fp":0,"r":0.8,"p":1.0,"s":52.3,"c":[{"case":"c04-sql-inject","group":"baseline","diffLines":16,"methodCount":1,"elapsedMs":2207,"expectedCount":1,"hits":1,"falsePositives":0,"missed":[],"rejectedCount":0},{"case":"c05-regex-in-loop","group":"baseline","diffLines":18,"methodCount":1,"elapsedMs":2352,"expectedCount":1,"hits":1,"falsePositives":0,"missed":[],"rejectedCount":0},{"case":"c06-multi-severity","group":"baseline","diffLines":36,"methodCount":5,"elapsedMs":16619,"expectedCount":5,"hits":4,"falsePositives":0,"missed":["R8 OrderService.java canShip"],"rejectedCount":1},{"case":"c07-large-pr","group":"stress","diffLines":114,"methodCount":18,"elapsedMs":31100,"expectedCount":8,"hits":6,"falsePositives":0,"missed":["R8 OrderReportService.java statusLabel","R2 OrderExportDao.java headOf"],"rejectedCount":2}]},
+  {"t":"2026-11-12T07:58:07.116861300Z","e":22,"h":13,"fp":1,"r":0.5909,"p":0.9286,"s":331.1,"c":[{"case":"c04-sql-inject","group":"baseline","diffLines":16,"methodCount":1,"elapsedMs":28598,"expectedCount":1,"hits":1,"falsePositives":0,"missed":[],"rejectedCount":0},{"case":"c05-regex-in-loop","group":"baseline","diffLines":18,"methodCount":1,"elapsedMs":15663,"expectedCount":1,"hits":0,"falsePositives":0,"missed":["R9 LogScanner.java scan"],"rejectedCount":0},{"case":"c06-multi-severity","group":"baseline","diffLines":36,"methodCount":5,"elapsedMs":67513,"expectedCount":5,"hits":4,"falsePositives":0,"missed":["R8 OrderService.java canShip"],"rejectedCount":0},{"case":"c07-large-pr","group":"stress","diffLines":114,"methodCount":18,"elapsedMs":127516,"expectedCount":8,"hits":5,"falsePositives":0,"missed":["R8 OrderReportService.java statusLabel","R5 OrderExportDao.java loadConfig","R2 OrderExportDao.java headOf"],"rejectedCount":0},{"case":"c08-inventory-pr","group":"stress","diffLines":151,"methodCount":23,"elapsedMs":91773,"expectedCount":7,"hits":3,"falsePositives":1,"missed":["R7 StockDao.java findBySku","R5 StockDao.java loadRule","R9 SettlementService.java filterTag","R8 SettlementService.java stateLabel"],"rejectedCount":3}]},
+  {"t":"2026-11-12T08:04:24.457972900Z","e":22,"h":14,"fp":0,"r":0.6364,"p":1.0,"s":101.9,"c":[{"case":"c04-sql-inject","group":"baseline","diffLines":16,"methodCount":1,"elapsedMs":2812,"expectedCount":1,"hits":1,"falsePositives":0,"missed":[],"rejectedCount":0},{"case":"c05-regex-in-loop","group":"baseline","diffLines":18,"methodCount":1,"elapsedMs":4564,"expectedCount":1,"hits":0,"falsePositives":0,"missed":["R9 LogScanner.java scan"],"rejectedCount":0},{"case":"c06-multi-severity","group":"baseline","diffLines":36,"methodCount":5,"elapsedMs":20772,"expectedCount":5,"hits":4,"falsePositives":0,"missed":["R8 OrderService.java canShip"],"rejectedCount":1},{"case":"c07-large-pr","group":"stress","diffLines":114,"methodCount":18,"elapsedMs":45015,"expectedCount":8,"hits":5,"falsePositives":0,"missed":["R2 OrderReportService.java firstOrder","R8 OrderReportService.java statusLabel","R5 OrderExportDao.java loadConfig"],"rejectedCount":3},{"case":"c08-inventory-pr","group":"stress","diffLines":151,"methodCount":23,"elapsedMs":28714,"expectedCount":7,"hits":4,"falsePositives":0,"missed":["R1 StockService.java computeFee","R5 StockDao.java loadRule","R9 SettlementService.java filterTag"],"rejectedCount":3}]},
+  {"t":"2026-11-12T08:28:22.261387800Z","e":22,"h":18,"fp":0,"r":0.8182,"p":1.0,"s":308.3,"c":[{"case":"c04-sql-inject","group":"baseline","diffLines":16,"methodCount":1,"elapsedMs":22831,"expectedCount":1,"hits":1,"falsePositives":0,"missed":[],"rejectedCount":0},{"case":"c05-regex-in-loop","group":"baseline","diffLines":18,"methodCount":1,"elapsedMs":13732,"expectedCount":1,"hits":1,"falsePositives":0,"missed":[],"rejectedCount":0},{"case":"c06-multi-severity","group":"baseline","diffLines":36,"methodCount":5,"elapsedMs":59691,"expectedCount":5,"hits":4,"falsePositives":0,"missed":["R8 OrderService.java canShip"],"rejectedCount":2},{"case":"c07-large-pr","group":"stress","diffLines":114,"methodCount":18,"elapsedMs":114792,"expectedCount":8,"hits":7,"falsePositives":0,"missed":["R8 OrderReportService.java statusLabel"],"rejectedCount":4},{"case":"c08-inventory-pr","group":"stress","diffLines":151,"methodCount":23,"elapsedMs":97281,"expectedCount":7,"hits":5,"falsePositives":0,"missed":["R1 StockService.java computeFee","R8 SettlementService.java stateLabel"],"rejectedCount":2}]},
+  {"t":"2026-11-12T08:33:00.695615700Z","e":22,"h":18,"fp":0,"r":0.8182,"p":1.0,"s":163.0,"c":[{"case":"c04-sql-inject","group":"baseline","diffLines":16,"methodCount":1,"elapsedMs":3328,"expectedCount":1,"hits":1,"falsePositives":0,"missed":[],"rejectedCount":0},{"case":"c05-regex-in-loop","group":"baseline","diffLines":18,"methodCount":1,"elapsedMs":3508,"expectedCount":1,"hits":1,"falsePositives":0,"missed":[],"rejectedCount":0},{"case":"c06-multi-severity","group":"baseline","diffLines":36,"methodCount":5,"elapsedMs":26721,"expectedCount":5,"hits":4,"falsePositives":0,"missed":["R8 OrderService.java canShip"],"rejectedCount":0},{"case":"c07-large-pr","group":"stress","diffLines":114,"methodCount":18,"elapsedMs":50664,"expectedCount":8,"hits":7,"falsePositives":0,"missed":["R8 OrderReportService.java statusLabel"],"rejectedCount":4},{"case":"c08-inventory-pr","group":"stress","diffLines":151,"methodCount":23,"elapsedMs":78785,"expectedCount":7,"hits":5,"falsePositives":0,"missed":["R5 StockDao.java loadRule","R8 SettlementService.java stateLabel"],"rejectedCount":5}]},
+  {"t":"2026-11-12T09:06:12.028329200Z","e":22,"h":20,"fp":1,"r":0.9091,"p":0.9524,"s":328.8,"c":[{"case":"c04-sql-inject","group":"baseline","diffLines":16,"methodCount":1,"elapsedMs":30477,"expectedCount":1,"hits":1,"falsePositives":0,"missed":[],"rejectedCount":0},{"case":"c05-regex-in-loop","group":"baseline","diffLines":18,"methodCount":1,"elapsedMs":14106,"expectedCount":1,"hits":1,"falsePositives":0,"missed":[],"rejectedCount":0},{"case":"c06-multi-severity","group":"baseline","diffLines":36,"methodCount":5,"elapsedMs":83233,"expectedCount":5,"hits":5,"falsePositives":0,"missed":[],"rejectedCount":1},{"case":"c07-large-pr","group":"stress","diffLines":114,"methodCount":18,"elapsedMs":102478,"expectedCount":8,"hits":6,"falsePositives":0,"missed":["R5 OrderExportDao.java loadConfig","R2 OrderExportDao.java headOf"],"rejectedCount":1},{"case":"c08-inventory-pr","group":"stress","diffLines":151,"methodCount":23,"elapsedMs":98540,"expectedCount":7,"hits":7,"falsePositives":1,"missed":[],"rejectedCount":1}]},
+  {"t":"2026-11-12T10:10:34.851602800Z","e":22,"h":18,"fp":0,"r":0.8182,"p":1.0,"s":322.8,"c":[{"case":"c04-sql-inject","group":"baseline","diffLines":16,"methodCount":1,"elapsedMs":21427,"expectedCount":1,"hits":1,"falsePositives":0,"missed":[],"rejectedCount":0},{"case":"c05-regex-in-loop","group":"baseline","diffLines":18,"methodCount":1,"elapsedMs":13642,"expectedCount":1,"hits":1,"falsePositives":0,"missed":[],"rejectedCount":0},{"case":"c06-multi-severity","group":"baseline","diffLines":36,"methodCount":5,"elapsedMs":51838,"expectedCount":5,"hits":5,"falsePositives":0,"missed":[],"rejectedCount":2},{"case":"c07-large-pr","group":"stress","diffLines":114,"methodCount":18,"elapsedMs":112181,"expectedCount":8,"hits":5,"falsePositives":0,"missed":["R6 OrderReportService.java readTemplate","R5 OrderExportDao.java loadConfig","R2 OrderExportDao.java headOf"],"rejectedCount":1},{"case":"c08-inventory-pr","group":"stress","diffLines":151,"methodCount":23,"elapsedMs":123672,"expectedCount":7,"hits":6,"falsePositives":0,"missed":["R1 StockService.java computeFee"],"rejectedCount":5}]},
+  {"t":"2026-11-12T10:46:26.776174900Z","e":15,"h":14,"fp":6,"r":0.9333,"p":0.7,"s":266.5,"c":[{"case":"c07-large-pr","group":"stress","diffLines":114,"methodCount":18,"elapsedMs":132273,"expectedCount":8,"hits":8,"falsePositives":0,"missed":[],"rejectedCount":3},{"case":"c08-inventory-pr","group":"stress","diffLines":151,"methodCount":23,"elapsedMs":134248,"expectedCount":7,"hits":6,"falsePositives":6,"missed":["R1 StockService.java computeFee"],"rejectedCount":2}]},
+  {"t":"2026-11-12T11:09:23.945639200Z","e":15,"h":12,"fp":0,"r":0.8,"p":1.0,"s":239.5,"c":[{"case":"c07-large-pr","group":"stress","diffLines":114,"methodCount":18,"elapsedMs":133340,"expectedCount":8,"hits":7,"falsePositives":0,"missed":["R5 OrderExportDao.java loadConfig"],"rejectedCount":4},{"case":"c08-inventory-pr","group":"stress","diffLines":151,"methodCount":23,"elapsedMs":106125,"expectedCount":7,"hits":5,"falsePositives":0,"missed":["R1 StockService.java computeFee","R5 StockDao.java loadRule"],"rejectedCount":0}]},
+  {"t":"2026-11-12T11:37:54.182717200Z","e":15,"h":13,"fp":0,"r":0.8667,"p":1.0,"s":197.9,"c":[{"case":"c07-large-pr","group":"stress","diffLines":114,"methodCount":18,"elapsedMs":109651,"expectedCount":8,"hits":7,"falsePositives":0,"missed":["R3 OrderReportService.java ratio"],"rejectedCount":2},{"case":"c08-inventory-pr","group":"stress","diffLines":151,"methodCount":23,"elapsedMs":88281,"expectedCount":7,"hits":6,"falsePositives":0,"missed":["R1 StockService.java computeFee"],"rejectedCount":0}]},
+  {"t":"2026-11-12T12:43:23.708489300Z","e":15,"h":13,"fp":0,"r":0.8667,"p":1.0,"s":269.8,"c":[{"case":"c07-large-pr","group":"stress","diffLines":114,"methodCount":18,"elapsedMs":140688,"expectedCount":8,"hits":7,"falsePositives":0,"missed":["R6 OrderReportService.java readTemplate"],"rejectedCount":6},{"case":"c08-inventory-pr","group":"stress","diffLines":151,"methodCount":23,"elapsedMs":129125,"expectedCount":7,"hits":6,"falsePositives":0,"missed":["R1 StockService.java computeFee"],"rejectedCount":4}]}
+];
+
+let history = HISTORY.slice();
+let currentMode = 'diff';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = v => (v*100).toFixed(1) + '%';
+const timeOf = t => String(t).slice(11,16);
+const dateOf = t => String(t).slice(5,10).replace('-','/');
+
+function apiBase(){
+  const v = ($('apiBase').value || '').trim().replace(/\/$/,'');
+  if(v) return v;
+  // 只要本页是被服务端发出来的，就走同源：写死 8080 会让临时端口（8081 实弹验证）
+  // 或反代场景下的手动存档请求全部打到另一个实例上，还得吃跨域拦截。
+  if(location.protocol.startsWith('http')) return '';
+  return 'http://localhost:8080';
+}
+function setStatus(kind, text){
+  $('statusDot').className = 'dot ' + kind;
+  $('statusTxt').textContent = text;
+  $('sbStatus').textContent = text || '就绪';
+}
+function banner(id, kind, msg){
+  const el = $(id);
+  el.className = 'banner on ' + kind;
+  el.innerHTML = msg;
+}
+
+function toSummary(d){
+  if(!d || !d.timestamp || !Array.isArray(d.cases)) return null;
+  const cases = d.cases.map(c => ({
+    case:c.case, group:c.group || '', diffLines:c.diffLines || 0,
+    methodCount:c.methodCount || 0, elapsedMs:c.elapsedMs || 0,
+    expectedCount:c.expectedCount || 0, hits:c.hits || 0,
+    falsePositives:c.falsePositives || 0, missed:c.missed || [],
+    rejectedCount:c.rejectedCount || 0
+  }));
+  return {
+    t:d.timestamp, e:d.totalExpected || cases.reduce((a,c)=>a+c.expectedCount,0),
+    h:d.totalHits != null ? d.totalHits : cases.reduce((a,c)=>a+c.hits,0),
+    fp:d.totalFalsePositives != null ? d.totalFalsePositives : 0,
+    r:Number(d.recall || 0), p:Number(d.precision || 0),
+    // 被门拒的意见数：新报告直接给 totalRejected，旧报告从每个 case 的 rejectedCount 兜底。
+    // 它服务「疑似幻觉拦截率」，与位置精确率是两个独立口径，不能混算。
+    scoringVersion: d.scoringVersion,
+    verified: d.totalVerified,
+    softHits: d.totalSoftHits,
+    partialHits: d.totalPartialHits,
+    rej: d.totalRejected != null ? Number(d.totalRejected)
+         : cases.reduce((a,c)=>a+(c.rejectedCount||0),0),
+    s:Number(d.totalElapsedSec || 0), c:cases,
+    tokens: Number(d.totalTokens || 0),
+    modelCalls: Number(d.totalModelCalls || 0),
+    promptTokens: Number(d.totalPromptTokens || 0),
+    completionTokens: Number(d.totalCompletionTokens || 0)
+  };
+}
+function addReports(list){
+  let added = 0;
+  list.forEach(d => {
+    const s = toSummary(d);
+    if(!s) return;
+    const i = history.findIndex(h => h.t === s.t);
+    if(i >= 0) history[i] = s; else history.push(s);
+    added++;
+  });
+  history.sort((a,b) => a.t.localeCompare(b.t));
+  return added;
+}
+
+// ---- 手动评审存档：每次前端评审后端都落一份 review-report-*.json，这里拉回来画点 ----
+// 只有 diff 与评测用例一致时后端才评分（手动 diff 没有期望清单，硬算召回就是编数字），
+// 所以没有 case 的存档只进下面的表，不插进趋势图。
+let manualSeen = new Set();
+let manualLast = [];
+
+/**
+ * 整轮评测存档：历史轮次从 eval-report-*.json 读，不再依赖前端写死的样例数组。
+ * 读不到就退回内置 HISTORY——离线打开页面时趋势图仍然可用。
+ */
+let evalLoaded = false;
+async function loadEvalReports(){
+  if(evalLoaded) return;
+  try{
+    const res = await fetch(apiBase() + '/api/review/evals?limit=60');
+    if(!res.ok) return;
+    const d = await res.json();
+    const list = (d.reports || []).map(r => ({
+      timestamp: r.timestamp, recall: r.recall, precision: r.precision,
+      totalHits: r.totalHits, totalExpected: r.totalExpected,
+      totalFalsePositives: r.totalFalsePositives, totalElapsedSec: r.totalElapsedSec,
+      totalTokens: r.totalTokens, totalModelCalls: r.totalModelCalls,
+      totalPromptTokens: r.totalPromptTokens, totalCompletionTokens: r.totalCompletionTokens,
+      cases: (r.cases || []).map(c => Object.assign({}, c, {report: undefined}))
+    }));
+    if(addReports(list)) renderTrendAll();
+    evalLoaded = true;
+  }catch(e){ /* 无服务端时静默，用内置历史 */ }
+}
+
+async function loadManualReports(){
+  try{
+    const res = await fetch(apiBase() + '/api/review/reports?limit=50');
+    if(!res.ok) return;
+    const d = await res.json();
+    const list = d.reports || [];
+    manualLast = list;
+    let added = 0;
+    list.forEach(r => {
+      if(!r.case || !r.timestamp) return;
+      if(manualSeen.has(r.timestamp)) return;
+      manualSeen.add(r.timestamp);
+      const exp = r.expectedCount || 0, hits = r.hits || 0, fp = r.falsePositives || 0;
+      const entry = {
+        t:r.timestamp, kind:'manual', s:Math.round((r.elapsedMs || 0)/100)/10,
+        h:hits, e:exp, fp:fp,
+        r: exp ? hits/exp : 0,
+        p: (hits + fp) ? hits/(hits + fp) : 1,
+        c:[{case:r.case, group:r.group || '', diffLines:r.diffLines || 0,
+            methodCount:r.methodCount || 0, elapsedMs:r.elapsedMs || 0,
+            expectedCount:exp, hits:hits, falsePositives:fp,
+            missed:r.missed || [], rejectedCount:0}]
+      };
+      const i = history.findIndex(h => h.t === entry.t);
+      if(i >= 0) history[i] = entry; else history.push(entry);
+      added++;
+    });
+    if(added){ history.sort((a,b) => a.t.localeCompare(b.t)); renderTrendAll(); }
+    renderManualTable(list);
+  }catch(e){ /* 存档列表拉不到不影响内置趋势 */ }
+}
+function renderManualTable(list){
+  const el = $('manualTable');
+  if(!el) return;
+  if(!list || !list.length){
+    el.innerHTML = '<tbody><tr><td><div class="empty" style="padding:8px">还没有手动评审存档。在前端点一次「开始评审」就会出现在这里。</div></td></tr></tbody>';
+    return;
+  }
+  let html = '<thead><tr><th>时间</th><th>模式</th><th>规模</th><th>命中</th><th>误报</th><th>耗时</th><th>报告</th></tr></thead><tbody>';
+  list.forEach(r => {
+    const size = (r.diffLines || 0) + ' 行 / ' + (r.methodCount || 0) + ' 方法';
+    const hit = r.case ? (r.hits + '/' + r.expectedCount) : '—';
+    const fp = r.case ? (r.falsePositives || 0) : '—';
+    html += '<tr><td class="mono">' + esc(String(r.timestamp).slice(5,16).replace('T',' ')) + '</td>'
+      + '<td>' + esc(r.mode || 'diff') + '</td>'
+      + '<td style="color:var(--muted)">' + esc(size) + '</td>'
+      + '<td class="num">' + esc(hit)
+      + (r.case ? ' <span class="tag">' + esc(CASE_SHORT[r.case] || r.case) + '</span>'
+                : (r.nearCase ? ' <span class="tag" title="近似但字面不等，未评分">≈ ' + esc(CASE_SHORT[r.nearCase] || r.nearCase) + '</span>' : ''))
+      + '</td>'
+      + '<td class="num">' + esc(String(fp)) + '</td>'
+      + '<td class="num">' + (Math.round((r.elapsedMs || 0)/100)/10) + 's</td>'
+      + '<td><a href="' + apiBase() + '/api/review/reports/' + encodeURIComponent(r.reportFile || '') +
+        '" target="_blank" rel="noopener" class="mono">JSON</a></td></tr>';
+  });
+  el.innerHTML = html + '</tbody>';
+}
+function goTrend(){
+  const b = document.querySelector('nav button[data-page="trend"]');
+  if(b) b.click();
+  loadEvalReports();
+  loadManualReports();
+}
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x =>
+    x.classList.toggle('on', x.dataset.page === b.dataset.page));
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('on'));
+  $('page-' + b.dataset.page).classList.add('on');
+  $('crumbNow').textContent = b.textContent;
+  if(b.dataset.page === 'trend') loadManualReports();
+  window.scrollTo(0, 0);
+});
+
+document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#modeSeg button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  currentMode = b.dataset.mode;
+  $('mode-diff').style.display = currentMode === 'diff' ? '' : 'none';
+  $('mode-repo').style.display = currentMode === 'repo' ? '' : 'none';
+});
+$('sampleSel').onchange = e => {
+  const v = e.target.value;
+  if(v && SAMPLES[v]) $('diffInput').value = SAMPLES[v];
+};
+$('btnClear').onclick = () => {
+  $('diffInput').value = ''; $('repoInput').value = '';
+  $('resultBody').innerHTML = '<div class="empty">等待评审结果</div>';
+  $('resultSub').textContent = '尚未运行。左侧粘贴 diff 或填入仓库路径后点「开始评审」。';
+  $('reviewBanner').className = 'banner';
+};
+
+$('btnHistory').onclick = async () => {
+  const repo = $('repoInput').value.trim();
+  if(!repo){ banner('reviewBanner','warn','请先在左侧填写本地仓库绝对路径。'); return; }
+  banner('reviewBanner','info','正在查询方法体变化采纳推断（Outdated Rate）…');
+  setStatus('busy','查询中');
+  try{
+    const v = await callApi('/api/review/history', {repoPath:repo});
+    setStatus('ok','服务在线');
+    renderHistory(v);
+    $('reviewBanner').className = 'banner';
+  }catch(err){
+    setStatus('bad','连接失败');
+    banner('reviewBanner','err','查询失败：' + esc(err.message) +
+      '<br>请确认服务已在 8080 启动、Ollama 在线。');
+  }
+};
+
+function renderHistory(v){
+  const body = $('historyBody');
+  if(!v || v.total === 0){
+    body.innerHTML = '<div class="empty">该仓库暂无沉淀的评审意见（先用左侧仓库模式评审一次即可生成数据）。</div>';
+    return;
+  }
+  let html = '<div class="metrics" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px">'
+    + '<div class="metric"><div class="v blue">'+v.total+'</div><div class="k">沉淀意见</div></div>'
+    + '<div class="metric"><div class="v good">'+v.changed+'</div><div class="k">已采纳</div></div>'
+    + '<div class="metric"><div class="v">'+v.pct+'%</div><div class="k">隐含采纳率</div></div>'
+    + '</div>';
+  if(v.ruleTop && v.ruleTop.length){
+    html += '<p class="sub" style="margin:6px 0 2px">规则命中累计 TOP</p><div class="tags">'
+      + v.ruleTop.map(r => '<span class="tag">'+esc(r)+'</span>').join('') + '</div>';
+  }
+  if(v.recent && v.recent.length){
+    // 沉淀的 snippet 现在是整段方法体原文（多行），表格只显示首行 + 行数，
+    // 免得一个单元格撑爆整页；完整原文仍在后端用于采纳判定。
+    const preview = s => {
+      const ls = String(s == null ? '' : s).split(/\r?\n/).filter(x => x.trim());
+      return esc(ls[0] || '') + (ls.length > 1 ? ' … 共 ' + ls.length + ' 行' : '');
+    };
+    const table = list => '<table class="htab"><thead><tr><th>文件</th><th>行</th><th>规则</th><th>方法体片段</th></tr></thead><tbody>'
+      + list.map(e => '<tr><td class="mono">'+esc(e.file)+'</td><td class="num">'+esc(e.line)+'</td>'
+        + '<td>'+esc(e.ruleId || '-')+'</td><td class="snip" title="' + esc(String(e.snippet || '').slice(0, 400)) + '">'
+        + preview(e.snippet)+'</td></tr>').join('')
+      + '</tbody></table>';
+    // 按采纳状态分两组：snippet 已从文件里消失 = 代码被改 = 已采纳
+    const groups = list => {
+      const yes = list.filter(e => e.adopted);
+      const no  = list.filter(e => !e.adopted);
+      return '<p class="sub" style="margin:10px 0 2px">√ 已采纳 · 对应代码已修改（'+yes.length+'）</p>'
+        + (yes.length ? table(yes) : '<div class="empty" style="padding:8px">该组意见还没有被改到对应代码。</div>')
+        + '<p class="sub" style="margin:10px 0 2px">□ 未采纳 · 代码尚未变动（'+no.length+'）</p>'
+        + (no.length ? table(no) : '<div class="empty" style="padding:8px">该组意见对应的代码都已修改。</div>');
+    };
+    // 本轮全部列出，更早轮次折叠；旧后端没有 currentRound 字段时一律当本轮，绝不折叠
+    const hasFlag = v.recent.some(e => typeof e.currentRound === 'boolean');
+    const cur = hasFlag ? v.recent.filter(e => e.currentRound) : v.recent;
+    const old = hasFlag ? v.recent.filter(e => !e.currentRound) : [];
+    html += '<p class="sub" style="margin:10px 0 2px">本轮沉淀（'+cur.length+'）· 全部列出</p>';
+    html += groups(cur);
+    if(old.length){
+      html += '<details style="margin-top:12px"><summary class="sub" style="cursor:pointer">'
+        + '更早沉淀（'+old.length+'，点击展开）</summary>' + groups(old) + '</details>';
+    }
+  }
+  body.innerHTML = html;
+}
+
+async function callApi(path, body, signal){
+  const url = apiBase() + path;
+  const res = await fetch(url, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(body || {}),
+    signal: signal
+  });
+  if(!res.ok) throw new Error('HTTP ' + res.status + ' ' + (await res.text()).slice(0,160));
+  return res.json();
+}
+function busy(on, text){
+  $('btnReview').disabled = on; $('btnEval').disabled = on;
+  $('runHint').textContent = on ? text : '评审与评测共用一个任务槽。模型运行期间请保持页面打开。';
+}
+
+// ---------------- 仓库文件夹选择器 ----------------
+// 浏览器的安全模型决定了 <input type=file webkitdirectory> 只能拿到相对路径，
+// 拿不到 C:/... 这种绝对路径，而仓库模式必须要绝对路径。所以改由本机服务列目录。
+const REPO_KEY = 'cr.recentRepos';
+function recentRepos(){
+  try{ return JSON.parse(localStorage.getItem(REPO_KEY) || '[]'); }catch(e){ return []; }
+}
+function rememberRepo(p){
+  if(!p) return;
+  const list = recentRepos().filter(x => x !== p);
+  list.unshift(p);
+  try{ localStorage.setItem(REPO_KEY, JSON.stringify(list.slice(0,5))); }catch(e){}
+  renderRecentRepos();
+}
+function forgetRepo(p){
+  const list = recentRepos().filter(x => x !== p);
+  try{ localStorage.setItem(REPO_KEY, JSON.stringify(list)); }catch(e){}
+  renderRecentRepos();
+}
+function renderRecentRepos(){
+  const el = $('repoRecent');
+  if(!el) return;
+  const list = recentRepos();
+  if(!list.length){ el.innerHTML = ''; return; }
+  el.innerHTML = '<span class="chip-lab">最近：</span>' + list.map(p =>
+    '<span class="chip" data-path="' + esc(p) + '">'
+    + '<button type="button" class="pick" title="' + esc(p) + '">' + esc(p) + '</button>'
+    + '<button type="button" class="x" title="从最近使用中移除">×</button>'
+    + '</span>').join('');
+  el.querySelectorAll('.chip').forEach(c => {
+    const p = c.dataset.path;
+    c.querySelector('button.pick').onclick = () => { $('repoInput').value = p; };
+    // × 只从「最近使用」里删掉这一条，不动输入框里已有的内容
+    c.querySelector('button.x').onclick = e => { e.stopPropagation(); forgetRepo(p); };
+  });
+}
+
+let pickCur = '', pickSel = '', pickParent = null, pickCurGit = false;
+function openPicker(startPath){
+  $('pickOverlay').style.display = 'flex';
+  const start = startPath || $('repoInput').value.trim() || recentRepos()[0] || '';
+  pickDir(start);
+}
+function closePicker(){ $('pickOverlay').style.display = 'none'; }
+
+async function pickDir(path){
+  const list = $('pickList');
+  list.innerHTML = '<div class="pick98-err">读取中…</div>';
+  try{
+    const res = await fetch(apiBase() + '/api/review/browse?path=' + encodeURIComponent(path || ''));
+    const d = await res.json();
+    if(d.error){
+      list.innerHTML = '<div class="pick98-err">' + esc(d.error) + '</div>';
+      return;
+    }
+    pickCur = d.path || '';
+    pickParent = d.parent;
+    pickCurGit = !!d.git;
+    pickSel = '';
+    $('pickPath').value = pickCur;
+    const rows = (d.dirs || []).map(x =>
+      '<div class="pick98-row" data-path="' + esc(x.path) + '" data-git="' + (x.git ? '1' : '0') + '">'
+      + '<span class="ico">' + (x.git ? '▣' : '▸') + '</span>'
+      + '<span class="nm">' + esc(x.name) + '</span>'
+      + (x.git ? '<span class="tag-git">git</span>' : '')
+      + '</div>').join('');
+    list.innerHTML = rows || '<div class="pick98-err">这个目录下没有子文件夹。</div>';
+    list.querySelectorAll('.pick98-row').forEach(r => {
+      r.onclick = () => {
+        list.querySelectorAll('.pick98-row').forEach(x => x.classList.remove('sel'));
+        r.classList.add('sel');
+        pickSel = r.dataset.path;
+      };
+      r.ondblclick = () => pickDir(r.dataset.path);
+    });
+    $('pickHint').textContent = pickCurGit
+      ? '当前目录是 git 仓库，可直接选它'
+      : '双击进入文件夹；标 git 的才是仓库';
+  }catch(e){
+    list.innerHTML = '<div class="pick98-err">目录服务不可用：' + esc(e.message) +
+      '<br>请确认服务已启动，且本页是从 http://localhost:8080/ 打开的。</div>';
+  }
+}
+function confirmPick(){
+  const chosen = pickSel || pickCur;
+  if(!chosen){ $('pickHint').textContent = '先选一个文件夹'; return; }
+  $('repoInput').value = chosen;
+  rememberRepo(chosen);
+  closePicker();
+  banner('reviewBanner','info','已选仓库：<span class="mono">' + esc(chosen) + '</span>');
+}
+$('btnBrowse').onclick = () => $('dirPicker').click();
+$('pickClose').onclick = closePicker;
+$('pickCancel').onclick = closePicker;
+$('pickOk').onclick = confirmPick;
+$('pickUp').onclick = () => { if(pickParent !== null && pickParent !== undefined) pickDir(pickParent); };
+$('pickGo').onclick = () => pickDir($('pickPath').value.trim());
+$('pickPath').onkeydown = e => { if(e.key === 'Enter') pickDir($('pickPath').value.trim()); };
+$('pickOverlay').onclick = e => { if(e.target === $('pickOverlay')) closePicker(); };
+
+/**
+ * 系统对话框选完 → 反查真实路径。
+ * 浏览器只给 webkitRelativePath（如 "cra-test-repo/src/main/..."），拿不到 C:/...，
+ * 所以把「文件夹名 + 顶层子项名」交给本机服务，在常用目录里比对结构找回绝对路径。
+ * 唯一命中直接填；多个候选列出来让人挑；一个都对不上就退回手动定位。
+ */
+$('dirPicker').onchange = async e => {
+  const files = Array.from(e.target.files || []);
+  e.target.value = '';                       // 清空才能再次选同一个文件夹
+  if(!files.length) return;
+  const first = (files[0].webkitRelativePath || '').split('/');
+  const name = first[0] || '';
+  if(!name){ banner('reviewBanner','warn','没读到所选文件夹名，请直接把仓库路径粘到输入框。'); return; }
+  const entries = new Set();
+  files.forEach(f => {
+    const seg = (f.webkitRelativePath || '').split('/');
+    if(seg.length >= 2 && seg[0] === name) entries.add(seg[1]);
+    if(entries.size >= 200) return;
+  });
+  banner('reviewBanner','info','正在本机定位 <span class="mono">' + esc(name) + '</span> 的真实路径…');
+  try{
+    const res = await fetch(apiBase() + '/api/review/locate', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({name:name, entries:Array.from(entries)})
+    });
+    const d = await res.json();
+    const list = d.candidates || [];
+    if(d.path){
+      $('repoInput').value = d.path;
+      rememberRepo(d.path);
+      banner('reviewBanner','info','已选仓库：<span class="mono">' + esc(d.path) + '</span>');
+      return;
+    }
+    if(list.length > 1){ showCandidates(name, list); return; }
+    openPicker('');
+    banner('reviewBanner','warn','没在常用目录里找到 <span class="mono">' + esc(name) +
+      '</span>（可能放在很深的路径或网络盘）。请在下方的目录窗口里逐级找到它，或直接把路径粘到输入框。');
+  }catch(err){
+    banner('reviewBanner','err','定位失败：' + esc(err.message) + '；可直接把仓库路径粘到输入框。');
+  }
+};
+
+/** 多个同名同构目录：不猜，列出来让人选。 */
+function showCandidates(name, list){
+  $('pickOverlay').style.display = 'flex';
+  pickCur = ''; pickSel = ''; pickParent = null;
+  $('pickPath').value = '系统对话框选的是：' + name;
+  $('pickHint').textContent = '找到 ' + list.length + ' 个同名且结构相近的目录，选一个再确定';
+  const el = $('pickList');
+  el.innerHTML = list.map((c, i) =>
+    '<div class="pick98-row" data-path="' + esc(c.path) + '">'
+    + '<span class="ico">' + (c.git ? '▣' : '▸') + '</span>'
+    + '<span class="nm">' + esc(c.path) + '</span>'
+    + (c.git ? '<span class="tag-git">git</span>' : '<span class="tag-git" style="background:#f6efe4;color:#8a5a12;border-color:#ddc9a8">非git</span>')
+    + '</div>').join('');
+  el.querySelectorAll('.pick98-row').forEach(r => {
+    r.onclick = () => {
+      el.querySelectorAll('.pick98-row').forEach(x => x.classList.remove('sel'));
+      r.classList.add('sel');
+      pickSel = r.dataset.path;
+    };
+    r.ondblclick = () => { pickSel = r.dataset.path; confirmPick(); };
+  });
+}
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && $('pickOverlay').style.display === 'flex') closePicker();
+  if(e.key === 'Enter' && $('pickOverlay').style.display === 'flex' && document.activeElement === $('pickList')) confirmPick();
+});
+renderRecentRepos();
+
+// 取消 = 真的停：先让后端置取消标记（流水线在下一个检查点抛异常），再 abort 前端的等待请求。
+// 后端做不到"立刻断"——正在返回的模型调用打不断，但能保证不再发起下一次调用。
+let reviewAbort = null, reviewCancelled = false;
+
+$('btnReview').onclick = async () => {
+  const diff = $('diffInput').value, repo = $('repoInput').value.trim();
+  if(currentMode === 'diff' && !diff.trim()){ banner('reviewBanner','warn','请先粘贴 diff 文本或载入示例。'); return; }
+  if(currentMode === 'repo' && !repo){ banner('reviewBanner','warn','请填写本地仓库绝对路径，或点「浏览…」选文件夹。'); return; }
+  if(currentMode === 'repo') rememberRepo(repo);
+  banner('reviewBanner','info','正在评审…本地 7B 推理中，请稍候。');
+  setStatus('busy','评审中'); busy(true,'评审进行中…');
+  $('resultSub').textContent = '正在等待模型返回…';
+  const t0 = Date.now();
+  reviewCancelled = false;
+  reviewAbort = new AbortController();
+  progStart();
+  try{
+    const data = await callApi(currentMode === 'repo' ? '/api/review/repo' : '/api/review/diff',
+                               currentMode === 'repo' ? {repoPath:repo} : {diff},
+                               reviewAbort.signal);
+    setStatus('ok','服务在线');
+    const secs = ((Date.now()-t0)/1000).toFixed(1);
+    $('resultSub').textContent = '本次耗时 ' + secs + ' 秒 · ' + (data.reportFile ? '报告已存档' : '报告未存档') + ' · 原文可在下方展开核对';
+    $('reviewBanner').className = 'banner';
+    renderReview(data.reviewComments || '(空报告)', data);
+    loadManualReports();
+  }catch(err){
+    if(reviewCancelled || (err && err.name === 'AbortError')){
+      setStatus('','已取消');
+      banner('reviewBanner','warn','已取消本次评审。后端会在下一个检查点停止，不会再发起新的模型调用（正在返回的那一次无法中途打断）。');
+      $('resultSub').textContent = '已取消';
+      return;
+    }
+    if(String(err && err.message).includes('HTTP 409')){
+      setStatus('','繁忙');
+      banner('reviewBanner','warn','已有评审/评测任务在进行中（同一时间只允许一个任务）。请等待它完成，或取消后再试。');
+      $('resultSub').textContent = '已有任务在运行';
+      return;
+    }
+    setStatus('bad','连接失败');
+    banner('reviewBanner','err','调用失败：' + esc(err.message) +
+      '<br>请确认服务已在 8080 启动、Ollama 在线；若本页是本地文件打开的，改用 <span class="mono">http://localhost:8080/</span> 同源访问可避开跨域限制。');
+    $('resultSub').textContent = '调用失败';
+  }finally{ progStop(); reviewAbort = null; busy(false); }
+};
+
+$('btnEval').onclick = async () => {
+  if(!confirm('将依次运行全部内置用例。耗时取决于本机算力，期间请勿关闭页面。继续？')) return;
+  banner('reviewBanner','info','正在逐个评测内置用例，请保持页面打开…');
+  setStatus('busy','评测中'); busy(true,'评测进行中，请勿关闭页面…');
+  const t0 = Date.now();
+  try{
+    const d = await callApi('/api/review/eval', {});
+    setStatus('ok','服务在线');
+    addReports([d]); renderTrendAll();
+    const s = toSummary(d);
+    $('reviewBanner').className = 'banner';
+    banner('importBanner','info','新评测已追加到趋势图：recall <b>' + pct(s.r) +
+      '</b> / 位置精确率 <b>' + pct(s.p) + '</b> / 误报 <b>' + s.fp +
+      '</b> 条 · 用时 ' + ((Date.now()-t0)/1000).toFixed(1) + ' 秒。');
+    $('resultSub').textContent = '评测完成 · 耗时 ' + ((Date.now()-t0)/1000).toFixed(1) + ' 秒 · 已追加到趋势页';
+    $('resultBody').innerHTML = '<div class="callout">评测完成，报告已落盘为 <span class="mono">' +
+      esc(d.reportFile || 'eval-report-*.json') + '</span>。<br>recall <b>' + pct(s.r) +
+      '</b> · 位置精确率 <b>' + pct(s.p) + '</b> · 命中 <b>' + s.h + '/' + s.e +
+      '</b> · 误报 <b>' + s.fp + '</b> 条。<br>切到「评测趋势」页看新点位。</div>' +
+      '<pre class="raw">' + esc(JSON.stringify(d.cases, null, 2)) + '</pre>';
+  }catch(err){
+    if(String(err && err.message).includes('HTTP 409')){
+      setStatus('','繁忙');
+      banner('reviewBanner','warn','已有评审/评测任务在进行中（同一时间只允许一个任务）。请等待它完成，或取消后再试。');
+      return;
+    }
+    setStatus('bad','连接失败');
+    banner('reviewBanner','err','评测失败：' + esc(err.message) +
+      '<br>评测耗时较长，请确认服务没有超时中断，以及 Ollama 11434 在线。');
+  }finally{ busy(false); }
+};
+
+// ---- Win98 复古评审进度条：轮询后端真实阶段，而不是纯假动画 ----
+const PROG_SEGS = 26;
+let progTimer = null;
+(function initProgSegs(){
+  const box = $('prog98Segs');
+  for(let i=0;i<PROG_SEGS;i++) box.appendChild(document.createElement('i'));
+})();
+function progUpdate(p){
+  const v = Math.max(0, Math.min(100, p.percent || 0));
+  $('prog98Title').textContent = '评审中 (' + v + '%)';
+  $('prog98Pct').textContent = v + '%';
+  $('prog98Stage').textContent = p.stage || '…';
+  const on = Math.round(v/100*PROG_SEGS);
+  const segs = $('prog98Segs').children;
+  for(let i=0;i<segs.length;i++) segs[i].className = i < on ? 'on' : '';
+  const secs = p.startedAt ? Math.round((Date.now()-p.startedAt)/1000) : 0;
+  $('prog98Elapsed').textContent = '已用 ' + secs + ' 秒';
+}
+async function pollProgress(){
+  try{
+    const res = await fetch(apiBase() + '/api/review/progress');
+    if(res.ok) progUpdate(await res.json());
+  }catch(e){ /* 进度条失败不影响评审本身 */ }
+}
+function progStart(){
+  $('progOverlay').style.display = 'flex';
+  progUpdate({stage:'连接评审服务…', percent:0});
+  pollProgress();
+  progTimer = setInterval(pollProgress, 700);
+}
+function progStop(){
+  if(progTimer){ clearInterval(progTimer); progTimer = null; }
+  $('progOverlay').style.display = 'none';
+}
+// 「取消」= 真取消（后端置标记 + 前端 abort）；「×」= 只是最小化，评审继续跑完照常渲染
+$('prog98Cancel').onclick = async () => {
+  reviewCancelled = true;
+  try{
+    await fetch(apiBase() + '/api/review/cancel',
+                {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+  }catch(e){ /* 后端不可达时 abort 仍能让前端立刻停下 */ }
+  if(reviewAbort){ try{ reviewAbort.abort(); }catch(e){} }
+  progStop();
+};
+$('prog98Close').onclick = progStop;
+
+function parseReport(text){  const lines = String(text).split(/\r?\n/);
+  const out = {zones:[], notes:[], stats:'', plain:''};
+  let cur = null;
+  for(const raw of lines){
+    const line = raw.trim();
+    if(!line) continue;
+    const zh = line.match(/^([√△×])\s*(已核实|未核实|已拒绝)\s*(\d+)\s*条/);
+    if(zh){
+      const kind = zh[1] === '√' ? 'pass' : zh[1] === '×' ? 'rej' : 'unv';
+      cur = {kind, title:line, items:[]};
+      out.zones.push(cur);
+      continue;
+    }
+    if(line.startsWith('■')){ out.stats = line; cur = null; continue; }
+    if(/^▸/.test(line) || /^△\s*变更过大/.test(line) || /^（全部意见未通过核验/.test(line)){
+      out.notes.push(line); cur = null; continue;
+    }
+    if(cur){ cur.items.push(line); continue; }
+    out.plain += (out.plain ? '\n' : '') + line;
+  }
+  return out;
+}
+function parseItem(raw){
+  const parts = raw.split(/\s+--\s+/);
+  const text = parts[0].trim();
+  const reason = parts.slice(1).join(' -- ').trim();
+  let rule = '';
+  const m = text.match(/\[\s*(?:规则(?:ID)?\s*)?R?\s*(\d{1,2})\s*\]/i) || text.match(/(?:^|[^\w])R(\d{1,2})(?![\w])/);
+  if(m) rule = 'R' + m[1];
+  const sm = text.match(/\[P([012])\]/) || text.match(/(?:^|[^\w])P([012])(?![\w])/);
+  const sev = sm ? 'P' + sm[1] : '';
+  const fm = text.match(/(?:文件\s*[:：]\s*)?([\w/\\.\-]+\.java(?::\d+(?:-\d+)?)?)/);
+  const file = fm ? fm[1] : '';
+  let mm = text.match(/方法\s*[:：]\s*([\w$]+)/);
+  if(!mm) mm = text.match(/\|\s*([\w$]+):\1\s*\|/);
+  const method = mm ? mm[1] : '';
+  return {text, reason, rule, sev, file, method};
+}
+function archiveCallout(a){
+  if(!a) return '';
+  if(!a.reportFile){
+    return a.archiveError
+      ? '<div class="banner err on" style="margin-bottom:12px">报告存档失败（评审结果不受影响）：' + esc(a.archiveError) + '</div>'
+      : '';
+  }
+  let h = '<div class="callout" style="margin-bottom:14px">报告已存档：<span class="mono">' + esc(a.reportFile) + '</span>'
+    + ' · <a href="' + apiBase() + '/api/review/reports/' + encodeURIComponent(a.reportFile) +
+      '" target="_blank" rel="noopener">下载报告 JSON</a>'
+    + ' · <a href="#" onclick="goTrend();return false">去评测趋势看本轮点位</a>';
+  const r = a.record || {};
+  if(r.case){
+    const exp = r.expectedCount || 0, hits = r.hits || 0;
+    h += '<br>diff 命中评测用例 <b>' + esc(CASE_SHORT[r.case] || r.case) + '</b>：命中 <b>' + hits + '/' + exp +
+      '</b>（' + pct(exp ? hits/exp : 0) + '） · 误报 <b>' + (r.falsePositives || 0) + '</b> 条' +
+      (r.missed && r.missed.length ? ' · 漏报 ' + esc(r.missed.join('、')) : '');
+  } else if(r.nearCase){
+    h += '<br>贴的 diff 与本工具的 <b>' + esc(CASE_SHORT[r.nearCase] || r.nearCase) +
+      '</b> 用例近似但字面不等（行尾空白/空行在复制时被改过），所以没按用例评分——'
+      + '要出分数就把该用例的 diff 原样重新贴一次。';
+  } else {
+    h += '<br>未命中评测用例（手动 diff 没有期望清单），本份报告只记规模与耗时，不参与召回统计。';
+  }
+  return h + '</div>';
+}
+// ---- 人工误报标注 ----
+// 校验门只核实体与形态，核不了结论真伪。给每条意见一个「我看过了，是误报」的入口，
+// 既让用户能表达判断，也让「内容准确率」有真实的人工标注来源（没标注就不该显示满分）。
+// 按正文精确匹配已有标记：后端 key 是短哈希，前端不重复实现哈希逻辑。
+let fpMarks = [];
+let fpStats = null;   // /false-positives 的汇总：内容准确率分子分母都在这里
+let lastReportText = '', lastArchive = null;
+let currentFindings = [];
+
+async function loadFalsePositives(){
+  try{
+    const res = await fetch(apiBase() + '/api/review/false-positives');
+    if(!res.ok) return;
+    const d = await res.json();
+    fpMarks = Array.isArray(d.entries) ? d.entries : [];
+    fpStats = d;
+    renderMetrics();   // 「内容准确率」卡片跟着人工判定刷新
+    if(lastReportText) renderReview(lastReportText, lastArchive);
+  }catch(e){ /* 无服务端时按钮仍可用，只是读不到历史标记 */ }
+}
+
+// verdict: fp=人工确认是误报，ok=人工核对代码后确认意见说对。
+// 已有同判定的点一下撤销；判定相反则改判覆盖（后端同一 key 不新增条目）。
+async function setVerdict(idx, verdict){
+  const it = currentFindings[idx];
+  if(!it) return;
+  const marked = fpMarks.find(e => e.text === it.text);
+  try{
+    const res = marked && marked.verdict === verdict
+      ? await fetch(apiBase() + '/api/review/false-positives/' + marked.key, {method:'DELETE'})
+      : await fetch(apiBase() + '/api/review/false-positives', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ruleId:it.rule || '', file:it.file || '',
+                                method:it.method || '', text:it.text || '', verdict:verdict})
+        });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    await loadFalsePositives();   // 重拉取并重渲染，按钮状态与内容准确率一起刷新
+  }catch(e){
+    const btn = document.querySelector('.fp-btn[data-idx="' + idx + '"][data-v="' + verdict + '"]');
+    if(btn){ btn.textContent = '操作失败'; setTimeout(loadFalsePositives, 1500); }
+  }
+}
+
+function renderReview(text, archive){
+  lastReportText = text; lastArchive = archive;
+  currentFindings = [];
+  const p = parseReport(text);
+  const counts = {pass:0, unv:0, rej:0};
+  p.zones.forEach(z => counts[z.kind] += z.items.length);
+  let html = archiveCallout(archive) + '<div class="zones-head">';
+  html += '<span class="pill pass">√ 已核实 ' + counts.pass + '</span>';
+  html += '<span class="pill unv">△ 未核实 ' + counts.unv + '</span>';
+  html += '<span class="pill rej">× 已拒绝 ' + counts.rej + '</span>';
+  const p0 = p.zones.flatMap(z => z.items).filter(i => parseItem(i).sev === 'P0').length;
+  html += '<span class="pill gray">P0 严重 ' + p0 + '</span>';
+  const judged = fpStats ? Number(fpStats.labeled || 0) : fpMarks.length;
+  const okN = fpStats ? Number(fpStats.confirmed || 0) : 0;
+  const badN = fpStats ? Number(fpStats.falsePositives || 0) : judged;
+  html += '<span class="pill gray">人工判定 ' + judged + ' · 属实 ' + okN + ' / 误报 ' + badN + '</span></div>';
+  html += '<div class="hint" style="margin:8px 0 14px">√ 只代表程序核过「引用的实体存在」与「规则形态在该方法里成立」，'
+    + '不代表意见结论正确。校验门验不了断言真伪，请对照代码逐条判断：说对了点「确认属实」，'
+    + '说错了点「标记误报」——两者共同构成内容准确率的分母，没核过的意见不计入。</div>';
+  if(p.notes.length){
+    html += '<div style="margin-bottom:16px">';
+    p.notes.forEach(n => html += '<div class="note">' + esc(n).replace(/(▸[^：:]*[：:])/g,'<b>$1</b>') + '</div>');
+    html += '</div>';
+  }
+  const names = {pass:'已核实 · 仅确认实体与形态（结论待人工判断）', unv:'未核实 · 请自行判断', rej:'已拒绝 · 请勿采信'};
+  const colors = {pass:'var(--green)', unv:'var(--amber)', rej:'var(--red)'};
+  let any = false;
+  ['pass','unv','rej'].forEach(kind => {
+    const zones = p.zones.filter(z => z.kind === kind);
+    if(!zones.length) return;
+    any = true;
+    html += '<div class="zone"><div class="zone-title"><i class="bar" style="background:' +
+      colors[kind] + '"></i>' + names[kind] + '</div>';
+    zones.forEach(z => z.items.forEach(raw => {
+      const it = parseItem(raw);
+      const idx = currentFindings.length;
+      currentFindings.push(it);
+  const fp = fpMarks.find(e => e.text === it.text);
+  const v = fp ? fp.verdict : null;
+  const sevCls = it.sev === 'P0' ? 'p0' : it.sev === 'P1' ? 'p1' : it.sev === 'P2' ? 'p2' : 'px';
+  html += '<div class="finding ' + kind + (fp ? ' fp-marked' : '') + '"><div class="f-top">';
+      if(it.rule){
+        const rn = RULES[it.rule];
+        html += '<span class="badge rule" title="' + (rn ? esc(rn[0]) : '') + '">' + it.rule + (rn ? ' · ' + esc(rn[0]) : '') + '</span>';
+      }
+      if(it.sev) html += '<span class="badge ' + sevCls + '">' + it.sev + '</span>';
+      if(it.file) html += '<span class="badge file mono">' + esc(it.file) + '</span>';
+      if(it.method) html += '<span class="badge meth mono">' + esc(it.method) + '</span>';
+      // 已拒绝区本来就是程序判定的误报，不需要人再标一次；只给 √ / △ 两区开放入口
+      if(kind !== 'rej'){
+        const fpLabel = v === 'fp' ? '撤销误报' : (v === 'ok' ? '改判误报' : '标记误报');
+        const okLabel = v === 'ok' ? '撤销属实' : (v === 'fp' ? '改判属实' : '确认属实');
+        html += '<button class="btn sm fp-btn' + (v === 'fp' ? ' on' : '') + '" data-idx="' + idx
+          + '" data-v="fp" title="人工确认这条意见是误报；只做记录，不会自动过滤后续评审">'
+          + fpLabel + '</button>'
+          + '<button class="btn sm fp-btn' + (v === 'ok' ? ' on' : '') + '" data-idx="' + idx
+          + '" data-v="ok" title="人工对照代码后确认这条意见说对了，计入内容准确率分子">'
+          + okLabel + '</button>';
+      }
+      html += '</div><div class="f-body">' + esc(it.text) + '</div>';
+      if(it.reason) html += '<div class="f-reason">拒绝理由：' + esc(it.reason) + '</div>';
+      html += '</div>';
+    }));
+    html += '</div>';
+  });
+  if(!any) html += '<div class="empty">' + (p.plain ? esc(p.plain) : '本轮没有可解析的意见，详见下方原文。') + '</div>';
+  if(p.stats) html += '<div class="hint mono" style="margin-top:4px">' + esc(p.stats) + '</div>';
+  html += '<details><summary>展开完整报告原文（可审计）</summary><pre class="raw">' + esc(text) + '</pre></details>';
+  $('resultBody').innerHTML = html;
+}
+
+const CASE_ORDER = ['c04-sql-inject','c05-regex-in-loop','c06-multi-severity','c07-large-pr','c08-inventory-pr','c09-orderhub-repo','c10-clinic-repo','c11-clinic-data'];
+function phaseOf(s){
+  // 手动评审是单点了，不能和「整轮评测」混在同一个口径里取均值
+  if(s && s.kind === 'manual') return '手动 · ' + (CASE_SHORT[((s.c||[])[0]||{}).case] || 'diff');
+  // 由报告里的 case 数量与期望总数直接推口径，不再写死「几 case / 几雷」。
+  // 新增 c09 后整轮变成 3 case / 28 雷，写死的分支会把新轮次误标成旧口径、混进均值。
+  const c = (s.c || []).length;
+  if(c) return c + ' case / ' + (s.e || 0) + ' 雷' + (s.scoringVersion ? ' · 字段评分' : '');
+  if(s.e === 22) return '5 case / 22 雷';
+  if(s.e === 17) return '2 case / 17 雷';
+  return (s.e === 15 ? '2 case / 15 雷' : '4 case / 15 雷');
+}
+function renderMetrics(){
+  // 口径分离：整轮评测（多 case 一次跑完）与手动单跑（只贴一个 diff）不是同一个分母。
+  // 把 8/8 的手动点当成"最新 recall"会直接虚报成绩——这类点只上图、不参与均值。
+  const rounds = history.filter(h => h.kind !== 'manual');
+  const last = rounds[rounds.length-1] || history[history.length-1]
+               || {t:'',r:0,p:0,h:0,e:0,fp:0,rej:0};
+  const same = rounds.filter(h => phaseOf(h) === phaseOf(last));
+  const avg = same.length ? same.reduce((a,h)=>a+h.r,0)/same.length : 0;
+  const rej = Number(last.rej || 0);
+  // √ 区意见数（命中 + 误报）+ × 区被拒 = 被分区判定过的原始意见数；△ 区不计入。
+  const raw = Number(last.verified ?? (last.h + last.fp)) + rej;
+  const hr = raw ? rej / raw : 0;
+  // 内容准确率来自人工双向判定，不是程序能推出来的：分子=确认属实，分母=属实+误报。
+  // 一条都没核过时 contentAccuracy 为 null，显示「—」；只有误报没有属实时是 0%，
+  // 含义是「已核过的全错」，不能读成全量准确率，副标题必须把分母写出来。
+  const judged = fpStats ? Number(fpStats.labeled || 0) : fpMarks.length;
+  const okN = fpStats ? Number(fpStats.confirmed || 0) : 0;
+  const badN = fpStats ? Number(fpStats.falsePositives || 0) : judged;
+  const acc = fpStats && fpStats.contentAccuracy !== null && fpStats.contentAccuracy !== undefined
+    ? fpStats.contentAccuracy : null;
+  const items = [
+    ['严格召回', pct(last.r), '(' + last.h + '/' + last.e + ') · ' + timeOf(last.t),
+      last.r>=0.9?'good':last.r>=0.8?'blue':'warn'],
+    ['位置精确率', pct(last.p),
+      (last.fp === 0 ? '零误报' : last.fp + ' 条误报') + ' · 只比规则+文件+方法',
+      last.p===1?'blue':'bad'],
+    ['确定性校验拒绝占比', pct(hr), '被门拒 ' + rej + '/' + raw + ' · 仅为下界', 'blue'],
+    ['内容准确率', acc === null ? '—' : pct(acc),
+      acc === null ? '未测 · 点意见上的「确认属实 / 标记误报」开始'
+                   : '已核 ' + judged + ' 条 · 属实 ' + okN + ' / 误报 ' + badN,
+      acc === null ? 'warn' : acc >= 0.8 ? 'good' : 'bad'],
+    ['本轮 token 消耗', last.tokens != null ? Number(last.tokens).toLocaleString() : '—',
+      last.tokens != null ? (last.modelCalls || 0) + ' 次调用 · prompt '
+        + Number(last.promptTokens || 0).toLocaleString() + ' / completion '
+        + Number(last.completionTokens || 0).toLocaleString() : '旧报告无 token 数据',
+      last.tokens != null ? 'blue' : 'faint']
+  ];
+  $('trendMetrics').innerHTML = items.map(i =>
+    '<div class="metric"><div class="k">' + i[0] + '</div><div class="v ' + i[3] + '">' + i[1] +
+    '</div><div class="n">' + esc(i[2]) + '</div></div>').join('');
+  $('trendMetrics').innerHTML += '<div class="callout" style="margin-top:10px"><b>核心评价指标</b> '
+    + 'recall 与位置精确率只比对「规则 + 文件 + 方法」三要素，验不了意见结论是否说对'
+    + '（真实仓库 R1@computeFee 位置对、结论全错仍算命中）。'
+    + '确定性校验拒绝占比是疑似幻觉拦截率的下界。被拒绝的意见不一定都是幻觉，通过校验的意见也不一定语义正确。'
+    + '内容准确率 = 人工确认属实 / 人工核过的意见（属实 + 误报），未核过的不算对也不算错，'
+    + '所以它是「已标注样本内」的准确率，不是全量；一条都没核过就显示「—」。'
+    + '自测题的 1.000 是出题人与阅卷人同源的闭卷分，不代表真实仓库的泛化能力。'
+    + '<br>诊断统计 · 软命中 ' + (last.softHits ?? '—') + ' / 部分命中 '
+    + (last.partialHits ?? '—') + ' / 误报 ' + last.fp + ' / 被拒 ' + rej
+    + '<br>运行统计 · 耗时 ' + (last.s ?? '—') + ' 秒 / 模型调用 ' + (last.modelCalls ?? '—') + ' 次'
+    + '<br>同口径均值 '  + pct(avg) + '（' + same.length + ' 轮 · ' + esc(phaseOf(last))
+    + '）；temperature 0.8 下单轮成绩不写进结论。</div>';
+  const manual = history.filter(h => h.kind === 'manual');
+  const m = manual[manual.length-1];
+  if(m){
+    $('trendMetrics').innerHTML += '<div class="callout" style="margin-top:10px">手动单跑也上图（空心菱形），但'
+      + '不进上面的指标：它只跑了一个用例，分母和整轮评测不同。最近一次手动 ≥ '
+      + esc(CASE_SHORT[((m.c||[])[0]||{}).case] || 'diff') + ' ' + m.h + '/' + m.e
+      + ' · 用时 ' + m.s + 's。</div>';
+  }
+}
+function renderChart(){
+  const n = history.length, W = 920, H = 300, L = 48, R = 52, T = 30, B = 48;
+  const step = (W-L-R)/Math.max(1,n-1);
+  const X = i => L + i*step;
+  const Y = v => T + (1-Math.max(0,Math.min(1,v)))*(H-T-B);
+  const fpMax = Math.max(6, ...history.map(h=>h.fp));
+  const Y2 = v => H-B - (v/fpMax)*(H-T-B)*0.42;
+  let s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="recall 与位置精确率的趋势"><title>评测趋势</title>';
+  let i0 = 0;
+  while(i0 < n){
+    let i1 = i0; const ph = phaseOf(history[i0]);
+    while(i1+1 < n && phaseOf(history[i1+1]) === ph) i1++;
+    const x0 = X(i0)-step/2, x1 = X(i1)+step/2;
+    s += '<rect x="'+x0.toFixed(1)+'" y="'+T+'" width="'+(x1-x0).toFixed(1)+'" height="'+(H-T-B)+
+      '" fill="'+(i0%2 ? '#f1f5fb' : '#e4ecf8')+'" opacity="0.75"/>';
+    // 分段标签全部保留：图内右上角原有的「误报」小字已删（顶部图例栏已有同名项），
+    // 不再和最右侧分段标签抢位置。
+    s += '<text x="'+((x0+x1)/2).toFixed(1)+'" y="'+(T-10)+'" text-anchor="middle" font-size="11" fill="#5a5a5a">'+esc(ph)+'</text>';
+    i0 = i1+1;
+  }
+  [0,0.5,1].forEach(v => {
+    s += '<line x1="'+L+'" y1="'+Y(v)+'" x2="'+(W-R)+'" y2="'+Y(v)+
+      '" stroke="#c0c0c0" stroke-width="0.5" stroke-dasharray="3 4"/>';
+    s += '<text x="'+(L-8)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="#8a8a8a">'+v.toFixed(1)+'</text>';
+  });
+  s += '<line x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-R)+'" y2="'+(H-B)+'" stroke="#c0c0c0" stroke-width="0.7"/>';
+  history.forEach((h,i) => {
+    if(h.fp > 0){
+      s += '<rect x="'+(X(i)-5)+'" y="'+Y2(h.fp)+'" width="10" height="'+(H-B-Y2(h.fp))+
+        '" fill="#a30000" opacity="0.30" rx="2"/>';
+      s += '<text x="'+X(i)+'" y="'+(Y2(h.fp)-4)+'" text-anchor="middle" font-size="10" fill="#a30000">'+h.fp+'</text>';
+    }
+  });
+  const line = (key,color) => {
+    // 折线只连整轮评测的点：手动单跑是孤立事件，连进同一条线会把"一次 8/8"
+    // 看成"成绩跃升"，那是口径错觉。手动点画成空心菱形，单独可点。
+    let seg = [];
+    const flush = () => {
+      if(seg.length >= 2){
+        s += '<path d="' + seg.map((p,k)=> (k?'L':'M')+p[0]+' '+p[1]).join(' ') +
+          '" fill="none" stroke="'+color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+      }
+      seg = [];
+    };
+    history.forEach((h,i)=>{
+      if(h.kind === 'manual'){ flush(); return; }
+      seg.push([X(i).toFixed(1), Y(h[key]).toFixed(1)]);
+    });
+    flush();
+    history.forEach((h,i)=>{
+      const cx = X(i).toFixed(1), cy = Y(h[key]).toFixed(1);
+      if(h.kind === 'manual'){
+        const r = 4.5, x = X(i), y = Y(h[key]);
+        s += '<path class="pt" data-i="'+i+'" d="M'+x+' '+(y-r)+'L'+(x+r)+' '+y+'L'+x+' '+(y+r)+'L'+(x-r)+' '+y+
+          'Z" fill="#fff" stroke="'+color+'" stroke-width="2" stroke-dasharray="3 2" style="cursor:pointer"/>';
+      } else {
+        s += '<circle class="pt" data-i="'+i+'" cx="'+cx+'" cy="'+cy+
+          '" r="4" fill="#fff" stroke="'+color+'" stroke-width="2" style="cursor:pointer"/>';
+      }
+    });
+  };
+  line('r','#12468f'); line('p','#0a6b2e');
+  history.forEach((h,i)=>{
+    if(n>14 && i%2) return;
+    s += '<text x="'+X(i).toFixed(1)+'" y="'+(H-B+17)+'" text-anchor="middle" font-size="10.5" fill="#5a5a5a">'+timeOf(h.t)+'</text>';
+    s += '<text x="'+X(i).toFixed(1)+'" y="'+(H-B+31)+'" text-anchor="middle" font-size="9.5" fill="#a0a0a0">'+dateOf(h.t)+'</text>';
+  });
+  s += '</svg>';
+  $('trendChart').innerHTML = s;
+  $('trendChart').querySelectorAll('.pt').forEach(c => c.onclick = () => showRound(Number(c.dataset.i)));
+  showRound(n-1);
+}
+function showRound(i){
+  const h = history[i];
+  if(!h) return;
+  let html = '<div class="callout" style="margin-top:14px;margin-bottom:0"><b>第 '+(i+1)+' 轮 · '+esc(h.t)+
+    '</b> · '+esc(phaseOf(h))+' · 用时 '+h.s+' 秒<br>recall <b>'+pct(h.r)+'</b>（'+h.h+'/'+h.e+
+    '） · 位置精确率 <b>'+pct(h.p)+'</b> · 误报 <b>'+h.fp+'</b> 条</div>';
+  html += '<table style="margin-top:10px"><thead><tr><th>用例</th><th>命中</th><th>误报</th><th>被拒</th><th>漏报</th></tr></thead><tbody>';
+  h.c.forEach(c => {
+    html += '<tr><td>'+esc(CASE_SHORT[c.case]||c.case)+'</td><td class="num">'+c.hits+'/'+c.expectedCount+
+      '</td><td class="num">'+(c.falsePositives||0)+'</td><td class="num">'+(c.rejectedCount||0)+
+      '</td><td style="white-space:normal;color:var(--muted)">'+
+      (c.missed&&c.missed.length ? esc(c.missed.map(m=>m.split(' ').pop()).join('、')) : '—')+'</td></tr>';
+  });
+  html += '</tbody></table>';
+  $('roundDetail').innerHTML = html;
+}
+function renderHeat(){
+  let html = '<thead><tr><th>轮次</th><th>口径</th>';
+  CASE_ORDER.forEach(c => html += '<th style="text-align:center">'+CASE_SHORT[c]+'</th>');
+  html += '<th style="text-align:center">命中</th><th style="text-align:center">误报</th><th style="text-align:center">秒</th></tr></thead><tbody>';
+  history.forEach((h,i) => {
+    const by = {}; h.c.forEach(c => by[c.case] = c);
+    html += '<tr><td class="mono">'+timeOf(h.t)+'</td><td style="color:var(--muted)">'+esc(phaseOf(h))+'</td>';
+    CASE_ORDER.forEach(c => {
+      const d = by[c];
+      if(!d){ html += '<td class="num"><span class="cell none">—</span></td>'; return; }
+      const ratio = d.expectedCount ? d.hits/d.expectedCount : 0;
+      const cls = ratio >= 1 ? 'full' : ratio >= 0.7 ? 'mid' : 'low';
+      const fp = d.falsePositives > 0 ? ' fp' : '';
+      html += '<td class="num"><span class="cell '+cls+fp+'" title="误报 '+(d.falsePositives||0)+' 条">'+
+        d.hits+'/'+d.expectedCount+'</span></td>';
+    });
+    html += '<td class="num"><b>'+h.h+'/'+h.e+'</b></td><td class="num" style="color:'+
+      (h.fp?'var(--red)':'var(--green)')+'">'+h.fp+'</td><td class="num">'+h.s+'</td></tr>';
+  });
+  html += '</tbody>';
+  $('heatTable').innerHTML = html;
+}
+function renderCompare(){
+  const n = history.length;
+  const opts = history.map((h,i)=>'<option value="'+i+'">第 '+(i+1)+' 轮 · '+timeOf(h.t)+' · '+phaseOf(h)+'</option>').join('');
+  $('cmpA').innerHTML = opts; $('cmpB').innerHTML = opts;
+  $('cmpA').value = Math.max(0,n-2); $('cmpB').value = n-1;
+  const draw = () => {
+    const a = history[Number($('cmpA').value)], b = history[Number($('cmpB').value)];
+    if(!a || !b) return;
+    const missed = h => new Set(h.c.flatMap(c => (c.missed||[]).map(m => (CASE_SHORT[c.case]||c.case)+' · '+m)));
+    const ma = missed(a), mb = missed(b);
+    const gone = [...ma].filter(x => !mb.has(x));
+    const added = [...mb].filter(x => !ma.has(x));
+    const delta = (k,fmt) => {
+      const d = b[k]-a[k];
+      const color = d>0?'var(--green)':d<0?'var(--red)':'var(--muted)';
+      return '<span style="color:'+color+'">'+(d>0?'+':'')+fmt(d)+'</span>';
+    };
+    let html = '<div class="kv"><span>口径</span><span>'+esc(phaseOf(a))+' → '+esc(phaseOf(b))+'</span></div>';
+    if(phaseOf(a) !== phaseOf(b)) html += '<div class="banner warn on" style="margin:10px 0">两轮口径不同，数值差异不能归因于改动。</div>';
+    html += '<div class="kv"><span>recall</span><span>'+pct(a.r)+' → '+pct(b.r)+' &nbsp; '+delta('r',d=>(d*100).toFixed(1)+'pp')+'</span></div>';
+    html += '<div class="kv"><span>位置精确率</span><span>'+pct(a.p)+' → '+pct(b.p)+' &nbsp; '+delta('p',d=>(d*100).toFixed(1)+'pp')+'</span></div>';
+    html += '<div class="kv"><span>误报</span><span>'+a.fp+' → '+b.fp+' &nbsp; '+delta('fp',d=>String(d))+'</span></div>';
+    html += '<div style="margin-top:14px;font-size:12.5px;font-weight:600">漏报消失 <span class="minus">'+gone.length+'</span></div>';
+    html += '<ul class="diff-list">'+(gone.length?gone.map(x=>'<li class="minus">− '+esc(x)+'</li>').join(''):'<li style="color:var(--faint)">无</li>')+'</ul>';
+    html += '<div style="margin-top:10px;font-size:12.5px;font-weight:600">漏报新增 <span class="plus">'+added.length+'</span></div>';
+    html += '<ul class="diff-list">'+(added.length?added.map(x=>'<li class="plus">+ '+esc(x)+'</li>').join(''):'<li style="color:var(--faint)">无</li>')+'</ul>';
+    html += '<p class="hint">「漏报在轮换、不是固定那一个」是采样波动的典型特征，不必逐轮打补丁。</p>';
+    $('cmpResult').innerHTML = html;
+  };
+  $('cmpA').onchange = draw; $('cmpB').onchange = draw; draw();
+}
+function renderRuleTable(){
+  let html = '<thead><tr><th>规则</th><th>名称</th><th>严重度</th><th>发现方式</th></tr></thead><tbody>';
+  Object.entries(RULES).forEach(([id,[name,sev]]) => {
+    const direct = (id === 'R5' || id === 'R8');
+    html += '<tr><td class="mono"><span class="tag">'+id+'</span></td><td>'+name+'</td><td><span class="badge '+
+      (sev==='P0'?'p0':sev==='P1'?'p1':'p2')+'">'+sev+'</span></td><td style="color:var(--muted)">'+
+      (direct?'程序确定性直报 + 校验门':'模型提候选 + 校验门')+'</td></tr>';
+  });
+  $('ruleTable').innerHTML = html + '</tbody>';
+}
+function renderTrendAll(){ renderMetrics(); renderChart(); renderHeat(); renderCompare(); }
+
+$('btnImport').onclick = () => {
+  const txt = $('importText').value.trim();
+  if(!txt){ banner('importBanner','warn','请先粘贴报告 JSON 或选择文件。'); return; }
+  try{ const d = JSON.parse(txt); const n = addReports(Array.isArray(d)?d:[d]);
+    if(!n) throw new Error('不是有效的 eval-report JSON（缺 timestamp / cases）');
+    renderTrendAll(); banner('importBanner','info','已追加 '+n+' 份报告，当前共 '+history.length+' 轮。');
+    $('importText').value = '';
+  }catch(e){ banner('importBanner','err','解析失败：'+esc(e.message)); }
+};
+$('importFile').onchange = async e => {
+  let n = 0, bad = 0;
+  for(const f of e.target.files){
+    try{ const d = JSON.parse(await f.text()); n += addReports(Array.isArray(d)?d:[d]); }
+    catch(err){ bad++; }
+  }
+  renderTrendAll();
+  banner('importBanner', n?'info':'err', '已追加 '+n+' 份'+(bad?'，'+bad+' 个文件解析失败':'')+'，当前共 '+history.length+' 轮。');
+  e.target.value = '';
+};
+$('btnExport').onclick = () => {
+  const blob = new Blob([JSON.stringify(history,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'eval-history-summary.json';
+  a.click(); URL.revokeObjectURL(a.href);
+};
+$('btnReset').onclick = () => {
+  history = HISTORY.slice(); renderTrendAll();
+  banner('importBanner','info','已恢复内置的 12 轮历史数据。');
+};
+
+renderTrendAll();
+renderRuleTable();
+loadEvalReports();
+loadManualReports();
+// 误报按钮是动态渲染的，用容器上的事件委托，重渲染后不会失效
+$('resultBody').addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.fp-btn');
+  if(b) setVerdict(Number(b.dataset.idx), b.dataset.v);
+});
+loadFalsePositives();
+// 支持 #trend / #history 直达（文档、截图、分享都用得上）
+(function(){
+  const want = (location.hash || '').replace('#','');
+  if(!want) return;
+  const b = document.querySelector('nav button[data-page="' + want + '"]');
+  if(b) b.click();
+  // #repo 切到仓库模式；#repo=<编码路径> 再打开手动定位并直达该目录（写文档、发链接用）
+  if(want === 'repo' || want.startsWith('repo=')){
+    const m = document.querySelector('.seg button[data-mode="repo"]');
+    if(m) m.click();
+    const p = want.startsWith('repo=') ? decodeURIComponent(want.slice(5)) : '';
+    if(p) openPicker(p);
+  }
+})();
+if(location.protocol === 'file:'){
+  banner('modeBanner','warn','<b>本地预览模式</b>：趋势与历史可完整查看；评审请从 ' +
+    '<span class="mono">http://localhost:8080/</span> 打开本页（同源、无需跨域配置）。');
+  setStatus('', '本地预览');
+} else {
+  setStatus('', '待连接');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+{
+  "labels": {
+    "packetId": "2684f7053f8b457be4de201dd6295b184df17b280fd5a677ad287b7129e5e03f",
+    "reviewer": "Codex reviewed against the frozen Defects4J trigger inventory and patch",
+    "judgments": [
+      {
+        "id": "30980c0f6e1c98c279815d376161ad0b9cd7f05f2afa1036034b94a6a65749de",
+        "outcome": "correct",
+        "reason": "The adapter factory may return null. The advice guards the nullSafe dereference and preserves the null result."
+      },
+      {
+        "id": "69f3b51761390a7f744f31469d9cfc5b95e61bec8b334cc164ac7022585edab8",
+        "outcome": "correct",
+        "reason": "With no header the mapping is null. The removed return prevented entrySet from dereferencing it."
+      },
+      {
+        "id": "7972481aae92cb3644b2e32641df44ef956fc0cb19dc742663fe7d6389f0050e",
+        "outcome": "correct",
+        "reason": "Direct callers passing a null Boolean lose the boxed overload and unbox before entry. Keeping the overload covers callers outside the newly guarded adapter."
+      },
+      {
+        "id": "7cab418b29edbd9207f7b09b93ea2e93ca46d3735bb0bd9975ff26b9d313718c",
+        "outcome": "incorrect",
+        "reason": "The JsonWriter overload is deleted. There is no failing override of a parent declaration. The regression is null unboxing in callers."
+      },
+      {
+        "id": "95cc160790e762423dc1fd4370485f5a26277e974840c600015dfb77c56b1726",
+        "outcome": "incorrect",
+        "reason": "The location is explicitly wrong: java is the file extension, not a Parser method. The generic readability advice does not identify an actual code issue. Count conservatively as a false positive on the control."
+      },
+      {
+        "id": "a4bcc1968afe5ae7073805352e3fcecc784feea76a23f932040670267d052163",
+        "outcome": "incorrect",
+        "reason": "Both matching boxed overloads are removed. No mismatched overriding declaration remains in JsonTreeWriter. The claim does not describe the unboxing failure."
+      },
+      {
+        "id": "ac74ac9cfb5a8cbac8c565fd98cd755d90b6af7e235f3842172679199387d1a9",
+        "outcome": "correct",
+        "reason": "The empty-key path can consume at EOF. Returning to conditional advancement prevents the extra read on the failing attribute input."
+      },
+      {
+        "id": "c4cd7f76a35dc9cc2a4eaeb6bd76ecada8305c977544cbf5755ee74717a4dd59",
+        "outcome": "correct",
+        "reason": "With no header, the null map is passed to the copy constructor. Restoring the null branch avoids that exception."
+      },
+      {
+        "id": "e78477cce8dbbb527efd1bc6000a1e3d48adb1830a62dcdeb806eec15f658476",
+        "outcome": "correct",
+        "reason": "The header index can exceed the short record length. Restoring the upper bound protects exactly that access."
+      },
+      {
+        "id": "e7f4bef1216f2251387da2489b2df2b1b4b3c1f2948876fb7135cca945e51677",
+        "outcome": "correct",
+        "reason": "A parentless node has no owner document. The removed helper provided a fallback before the settings lookup."
+      }
+    ]
+  },
+  "links": {
+    "packetId": "2684f7053f8b457be4de201dd6295b184df17b280fd5a677ad287b7129e5e03f",
+    "inventoryId": "0f43f4f5b90aedef4816f3004c3bc79f840993b78283fe4b4e69797d3f552ebd",
+    "reviewer": "Codex reviewed against the frozen Defects4J trigger inventory and patch",
+    "matches": [
+      {
+        "defectId": "holdout-gson-6",
+        "opinionId": "30980c0f6e1c98c279815d376161ad0b9cd7f05f2afa1036034b94a6a65749de",
+        "reason": "The adapter factory may return null. The advice guards the nullSafe dereference and preserves the null result."
+      },
+      {
+        "defectId": "diagnostic-csv-9",
+        "opinionId": "69f3b51761390a7f744f31469d9cfc5b95e61bec8b334cc164ac7022585edab8",
+        "reason": "With no header the mapping is null. The removed return prevented entrySet from dereferencing it."
+      },
+      {
+        "defectId": "holdout-gson-9",
+        "opinionId": "7972481aae92cb3644b2e32641df44ef956fc0cb19dc742663fe7d6389f0050e",
+        "reason": "Direct callers passing a null Boolean lose the boxed overload and unbox before entry. Keeping the overload covers callers outside the newly guarded adapter."
+      },
+      {
+        "defectId": "holdout-jsoup-5",
+        "opinionId": "ac74ac9cfb5a8cbac8c565fd98cd755d90b6af7e235f3842172679199387d1a9",
+        "reason": "The empty-key path can consume at EOF. Returning to conditional advancement prevents the extra read on the failing attribute input."
+      },
+      {
+        "defectId": "diagnostic-csv-4",
+        "opinionId": "c4cd7f76a35dc9cc2a4eaeb6bd76ecada8305c977544cbf5755ee74717a4dd59",
+        "reason": "With no header, the null map is passed to the copy constructor. Restoring the null branch avoids that exception."
+      },
+      {
+        "defectId": "diagnostic-csv-6",
+        "opinionId": "e78477cce8dbbb527efd1bc6000a1e3d48adb1830a62dcdeb806eec15f658476",
+        "reason": "The header index can exceed the short record length. Restoring the upper bound protects exactly that access."
+      },
+      {
+        "defectId": "holdout-jsoup-8",
+        "opinionId": "e7f4bef1216f2251387da2489b2df2b1b4b3c1f2948876fb7135cca945e51677",
+        "reason": "A parentless node has no owner document. The removed helper provided a fallback before the settings lookup."
+      }
+    ]
+  }
+}

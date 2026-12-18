@@ -1,0 +1,151 @@
+diff --git a/src/main/java/com/example/inventory/StockService.java b/src/main/java/com/example/inventory/StockService.java
+index 1111aaa..2222bbb 100644
+--- a/src/main/java/com/example/inventory/StockService.java
++++ b/src/main/java/com/example/inventory/StockService.java
+@@ -1,9 +1,53 @@
+ package com.example.inventory;
+ 
+ import java.util.List;
+ import java.util.Locale;
+ 
+ public class StockService {
++    private int threshold;
++    private int available;
++    private final Object lock = new Object();
++
++    String warehouseCode() {
++        return "WH-01";
++    }
++
++    void setThreshold(int t) {
++        this.threshold = t;
++    }
++
++    String formatSku(String s) {
++        return s.trim().toUpperCase(Locale.ROOT);
++    }
++
++    int sumOf(List<Integer> xs) {
++        int n = 0;
++        for (int x : xs) n += x;
++        return n;
++    }
++
++    String labelOf(String code) {
++        return "sku-" + code;
++    }
++
++    boolean hasStock(int qty) {
++        return qty > 0;
++    }
++
++    void reserve(int n) {
++        if (available > n) {
++            synchronized (lock) {
++                available = available - n;
++            }
++        }
++    }
++
++    int computeFee(int base, int rate, int extra) {
++        return base * rate + extra;
++    }
+ }
+diff --git a/src/main/java/com/example/inventory/StockDao.java b/src/main/java/com/example/inventory/StockDao.java
+index 3333ccc..4444ddd 100644
+--- a/src/main/java/com/example/inventory/StockDao.java
++++ b/src/main/java/com/example/inventory/StockDao.java
+@@ -1,9 +1,45 @@
+ package com.example.inventory;
+ 
+ import java.io.IOException;
+ import java.nio.file.Files;
+ import java.nio.file.Path;
+ import java.sql.Connection;
+ import java.sql.ResultSet;
+ import java.sql.Statement;
+ import java.util.List;
+ 
+ public class StockDao {
++    String tableName() {
++        return "t_stock";
++    }
++
++    List<String> columnNames() {
++        return List.of("sku", "qty", "state");
++    }
++
++    String keyOf(String a, String b) {
++        return a.concat(b);
++    }
++
++    boolean isReady() {
++        return true;
++    }
++
++    String describe(String id) {
++        return "dao-" + id;
++    }
++
++    ResultSet findBySku(Connection conn, String sku) {
++        Statement st = conn.createStatement();
++        return st.executeQuery("SELECT sku, qty FROM t_stock WHERE sku = '" + sku + "'");
++    }
++
++    String loadRule(Path path) {
++        try {
++            return Files.readString(path);
++        } catch (IOException e) {
++        }
++    }
+ }
+diff --git a/src/main/java/com/example/billing/settle/SettlementService.java b/src/main/java/com/example/billing/settle/SettlementService.java
+index 5555eee..6666fff 100644
+--- a/src/main/java/com/example/billing/settle/SettlementService.java
++++ b/src/main/java/com/example/billing/settle/SettlementService.java
+@@ -1,9 +1,52 @@
+ package com.example.billing.settle;
+ 
+ import java.util.ArrayList;
+ import java.util.List;
+ import java.util.regex.Pattern;
+ 
+ public class SettlementService {
++    private String currency;
++
++    String reportName() {
++        return "结算明细";
++    }
++
++    void setCurrency(String c) {
++        this.currency = c;
++    }
++
++    String normalize(String s) {
++        return s.trim();
++    }
++
++    int countOf(List<String> xs) {
++        return xs.size();
++    }
++
++    String joinIds(List<String> ids) {
++        return String.join(",", ids);
++    }
++
++    String latest(List<String> ids) {
++        return ids.get(0);
++    }
++
++    List<String> filterTag(List<String> lines, String tag) {
++        List<String> out = new ArrayList<>();
++        for (String s : lines) {
++            if (Pattern.compile(tag).matcher(s).find()) out.add(s);
++        }
++        return out;
++    }
++
++    String stateLabel(int code) {
++        return code == 7 ? "已结算" : "待结算";
++    }
+ }

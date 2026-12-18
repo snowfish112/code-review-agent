@@ -1,0 +1,178 @@
+[
+  {
+    "name": "diagnostic-csv-4",
+    "repository": "https://github.com/apache/commons-csv",
+    "baseCommit": "22601f647f2ce9a05fa4ce20ea356492c670940c",
+    "headCommit": "2b5f84ede12cfadd7946ffb07a56709b8322a02f",
+    "diff": "diff --git a/src/main/java/org/apache/commons/csv/CSVParser.java b/src/main/java/org/apache/commons/csv/CSVParser.java\nindex e97a364..9d56f1a 100644\n--- a/src/main/java/org/apache/commons/csv/CSVParser.java\n+++ b/src/main/java/org/apache/commons/csv/CSVParser.java\n@@ -285,7 +285,7 @@ public final class CSVParser implements Iterable<CSVRecord>, Closeable {\n      * @return a copy of the header map that iterates in column order.\n      */\n     public Map<String, Integer> getHeaderMap() {\n-        return this.headerMap == null ? null : new LinkedHashMap<String, Integer>(this.headerMap);\n+        return new LinkedHashMap<String, Integer>(this.headerMap);\n     }\n \n     /**\n",
+    "expectations": [
+      {
+        "ruleId": "R2",
+        "file": "src/main/java/org/apache/commons/csv/CSVParser.java",
+        "method": "getHeaderMap"
+      }
+    ]
+  },
+  {
+    "name": "diagnostic-csv-4-fixed",
+    "repository": "https://github.com/apache/commons-csv",
+    "baseCommit": "2b5f84ede12cfadd7946ffb07a56709b8322a02f",
+    "headCommit": "22601f647f2ce9a05fa4ce20ea356492c670940c",
+    "diff": "diff --git a/src/main/java/org/apache/commons/csv/CSVParser.java b/src/main/java/org/apache/commons/csv/CSVParser.java\nindex 9d56f1a..e97a364 100644\n--- a/src/main/java/org/apache/commons/csv/CSVParser.java\n+++ b/src/main/java/org/apache/commons/csv/CSVParser.java\n@@ -285,7 +285,7 @@ public final class CSVParser implements Iterable<CSVRecord>, Closeable {\n      * @return a copy of the header map that iterates in column order.\n      */\n     public Map<String, Integer> getHeaderMap() {\n+        return this.headerMap == null ? null : new LinkedHashMap<String, Integer>(this.headerMap);\n-        return new LinkedHashMap<String, Integer>(this.headerMap);\n     }\n \n     /**\n",
+    "expectations": []
+  },
+  {
+    "name": "diagnostic-csv-6",
+    "repository": "https://github.com/apache/commons-csv",
+    "baseCommit": "9f03b06a1ec8cb2cb64aec6068d2a6c1f663fbc9",
+    "headCommit": "a84668e0eafc96b88fe133cf4225a586986a5255",
+    "diff": "diff --git a/src/main/java/org/apache/commons/csv/CSVRecord.java b/src/main/java/org/apache/commons/csv/CSVRecord.java\nindex ae7762d..7380d9f 100644\n--- a/src/main/java/org/apache/commons/csv/CSVRecord.java\n+++ b/src/main/java/org/apache/commons/csv/CSVRecord.java\n@@ -179,9 +179,7 @@ public final class CSVRecord implements Serializable, Iterable<String> {\n     <M extends Map<String, String>> M putIn(final M map) {\n         for (final Entry<String, Integer> entry : mapping.entrySet()) {\n             final int col = entry.getValue().intValue();\n-            if (col < values.length) {\n                 map.put(entry.getKey(), values[col]);\n-            }\n         }\n         return map;\n     }\n",
+    "expectations": [
+      {
+        "ruleId": "R2",
+        "file": "src/main/java/org/apache/commons/csv/CSVRecord.java",
+        "method": "putIn"
+      }
+    ]
+  },
+  {
+    "name": "diagnostic-csv-6-fixed",
+    "repository": "https://github.com/apache/commons-csv",
+    "baseCommit": "a84668e0eafc96b88fe133cf4225a586986a5255",
+    "headCommit": "9f03b06a1ec8cb2cb64aec6068d2a6c1f663fbc9",
+    "diff": "diff --git a/src/main/java/org/apache/commons/csv/CSVRecord.java b/src/main/java/org/apache/commons/csv/CSVRecord.java\nindex 7380d9f..ae7762d 100644\n--- a/src/main/java/org/apache/commons/csv/CSVRecord.java\n+++ b/src/main/java/org/apache/commons/csv/CSVRecord.java\n@@ -179,7 +179,9 @@ public final class CSVRecord implements Serializable, Iterable<String> {\n     <M extends Map<String, String>> M putIn(final M map) {\n         for (final Entry<String, Integer> entry : mapping.entrySet()) {\n             final int col = entry.getValue().intValue();\n+            if (col < values.length) {\n                 map.put(entry.getKey(), values[col]);\n+            }\n         }\n         return map;\n     }\n",
+    "expectations": []
+  },
+  {
+    "name": "diagnostic-csv-9",
+    "repository": "https://github.com/apache/commons-csv",
+    "baseCommit": "2480dffa6d8343b189c6fb57b88b325c45f0b83f",
+    "headCommit": "0331565fbaf33fab24bfd588948e653475e795d9",
+    "diff": "diff --git a/src/main/java/org/apache/commons/csv/CSVRecord.java b/src/main/java/org/apache/commons/csv/CSVRecord.java\nindex e814b70..3abb468 100644\n--- a/src/main/java/org/apache/commons/csv/CSVRecord.java\n+++ b/src/main/java/org/apache/commons/csv/CSVRecord.java\n@@ -177,9 +177,6 @@ public final class CSVRecord implements Serializable, Iterable<String> {\n      * @return the given map.\n      */\n     <M extends Map<String, String>> M putIn(final M map) {\n-        if (mapping == null) {\n-            return map;\n-        }\n         for (final Entry<String, Integer> entry : mapping.entrySet()) {\n             final int col = entry.getValue().intValue();\n             if (col < values.length) {\n",
+    "expectations": [
+      {
+        "ruleId": "R2",
+        "file": "src/main/java/org/apache/commons/csv/CSVRecord.java",
+        "method": "putIn"
+      }
+    ]
+  },
+  {
+    "name": "diagnostic-csv-9-fixed",
+    "repository": "https://github.com/apache/commons-csv",
+    "baseCommit": "0331565fbaf33fab24bfd588948e653475e795d9",
+    "headCommit": "2480dffa6d8343b189c6fb57b88b325c45f0b83f",
+    "diff": "diff --git a/src/main/java/org/apache/commons/csv/CSVRecord.java b/src/main/java/org/apache/commons/csv/CSVRecord.java\nindex 3abb468..e814b70 100644\n--- a/src/main/java/org/apache/commons/csv/CSVRecord.java\n+++ b/src/main/java/org/apache/commons/csv/CSVRecord.java\n@@ -177,6 +177,9 @@ public final class CSVRecord implements Serializable, Iterable<String> {\n      * @return the given map.\n      */\n     <M extends Map<String, String>> M putIn(final M map) {\n+        if (mapping == null) {\n+            return map;\n+        }\n         for (final Entry<String, Integer> entry : mapping.entrySet()) {\n             final int col = entry.getValue().intValue();\n             if (col < values.length) {\n",
+    "expectations": []
+  },
+  {
+    "name": "holdout-jsoup-5",
+    "repository": "https://github.com/jhy/jsoup",
+    "baseCommit": "62afbdf6a85fec75fde38d327928a180bc5bccb3",
+    "headCommit": "5e52f1b266173593fab32fe9d8a4963066b2f2fe",
+    "diff": "diff --git a/src/main/java/org/jsoup/parser/Parser.java b/src/main/java/org/jsoup/parser/Parser.java\nindex 38eb6f0..4af0a68 100644\n--- a/src/main/java/org/jsoup/parser/Parser.java\n+++ b/src/main/java/org/jsoup/parser/Parser.java\n@@ -203,8 +203,7 @@ public class Parser {\n         if (key.length() != 0)\n             return Attribute.createFromEncoded(key, value);\n         else {\n-            if (value.length() == 0) // no key, no val; unknown char, keep popping so not get stuck\n-                tq.advance();\n+            tq.consume();\n                 \n             return null;\n         }\n",
+    "expectations": [
+      {
+        "ruleId": "R2",
+        "file": "src/main/java/org/jsoup/parser/Parser.java",
+        "method": "parseAttribute"
+      }
+    ]
+  },
+  {
+    "name": "holdout-jsoup-5-fixed",
+    "repository": "https://github.com/jhy/jsoup",
+    "baseCommit": "5e52f1b266173593fab32fe9d8a4963066b2f2fe",
+    "headCommit": "62afbdf6a85fec75fde38d327928a180bc5bccb3",
+    "diff": "diff --git a/src/main/java/org/jsoup/parser/Parser.java b/src/main/java/org/jsoup/parser/Parser.java\nindex 4af0a68..38eb6f0 100644\n--- a/src/main/java/org/jsoup/parser/Parser.java\n+++ b/src/main/java/org/jsoup/parser/Parser.java\n@@ -203,7 +203,8 @@ public class Parser {\n         if (key.length() != 0)\n             return Attribute.createFromEncoded(key, value);\n         else {\n+            if (value.length() == 0) // no key, no val; unknown char, keep popping so not get stuck\n+                tq.advance();\n-            tq.consume();\n                 \n             return null;\n         }\n",
+    "expectations": []
+  },
+  {
+    "name": "holdout-jsoup-8",
+    "repository": "https://github.com/jhy/jsoup",
+    "baseCommit": "da9b977ef99e2595602a964561906a930b4332f3",
+    "headCommit": "82855b07f5336d30c70dc20548ab7ab8adeac05e",
+    "diff": "diff --git a/src/main/java/org/jsoup/nodes/Node.java b/src/main/java/org/jsoup/nodes/Node.java\nindex 71e6ff0..084ce12 100644\n--- a/src/main/java/org/jsoup/nodes/Node.java\n+++ b/src/main/java/org/jsoup/nodes/Node.java\n@@ -360,13 +360,10 @@ public abstract class Node {\n     }\n \n     protected void outerHtml(StringBuilder accum) {\n-        new NodeTraversor(new OuterHtmlVisitor(accum, getOutputSettings())).traverse(this);\n+        new NodeTraversor(new OuterHtmlVisitor(accum, ownerDocument().outputSettings())).traverse(this);\n     }\n \n     // if this node has no document (or parent), retrieve the default output settings\n-    private Document.OutputSettings getOutputSettings() {\n-        return ownerDocument() != null ? ownerDocument().outputSettings() : (new Document(\"\")).outputSettings();\n-    }\n \n     /**\n      Get the outer HTML of this node.\n",
+    "expectations": [
+      {
+        "ruleId": "R2",
+        "file": "src/main/java/org/jsoup/nodes/Node.java",
+        "method": "outerHtml"
+      }
+    ]
+  },
+  {
+    "name": "holdout-jsoup-8-fixed",
+    "repository": "https://github.com/jhy/jsoup",
+    "baseCommit": "82855b07f5336d30c70dc20548ab7ab8adeac05e",
+    "headCommit": "da9b977ef99e2595602a964561906a930b4332f3",
+    "diff": "diff --git a/src/main/java/org/jsoup/nodes/Node.java b/src/main/java/org/jsoup/nodes/Node.java\nindex 084ce12..71e6ff0 100644\n--- a/src/main/java/org/jsoup/nodes/Node.java\n+++ b/src/main/java/org/jsoup/nodes/Node.java\n@@ -360,10 +360,13 @@ public abstract class Node {\n     }\n \n     protected void outerHtml(StringBuilder accum) {\n+        new NodeTraversor(new OuterHtmlVisitor(accum, getOutputSettings())).traverse(this);\n-        new NodeTraversor(new OuterHtmlVisitor(accum, ownerDocument().outputSettings())).traverse(this);\n     }\n \n     // if this node has no document (or parent), retrieve the default output settings\n+    private Document.OutputSettings getOutputSettings() {\n+        return ownerDocument() != null ? ownerDocument().outputSettings() : (new Document(\"\")).outputSettings();\n+    }\n \n     /**\n      Get the outer HTML of this node.\n",
+    "expectations": []
+  },
+  {
+    "name": "holdout-gson-6",
+    "repository": "https://github.com/google/gson",
+    "baseCommit": "dea305503ad8827121e8212248c271f1f2f90048",
+    "headCommit": "67bd3a2cf6f9c9c6e7f615969b1918f68e03932d",
+    "diff": "diff --git a/gson/src/main/java/com/google/gson/internal/bind/JsonAdapterAnnotationTypeAdapterFactory.java b/gson/src/main/java/com/google/gson/internal/bind/JsonAdapterAnnotationTypeAdapterFactory.java\nindex b52e1573..30c4f6e9 100644\n--- a/gson/src/main/java/com/google/gson/internal/bind/JsonAdapterAnnotationTypeAdapterFactory.java\n+++ b/gson/src/main/java/com/google/gson/internal/bind/JsonAdapterAnnotationTypeAdapterFactory.java\n@@ -64,9 +64,7 @@ public final class JsonAdapterAnnotationTypeAdapterFactory implements TypeAdapte\n       throw new IllegalArgumentException(\n           \"@JsonAdapter value must be TypeAdapter or TypeAdapterFactory reference.\");\n     }\n-    if (typeAdapter != null) {\n       typeAdapter = typeAdapter.nullSafe();\n-    }\n     return typeAdapter;\n   }\n }\n",
+    "expectations": [
+      {
+        "ruleId": "R2",
+        "file": "gson/src/main/java/com/google/gson/internal/bind/JsonAdapterAnnotationTypeAdapterFactory.java",
+        "method": "getTypeAdapter"
+      }
+    ]
+  },
+  {
+    "name": "holdout-gson-6-fixed",
+    "repository": "https://github.com/google/gson",
+    "baseCommit": "67bd3a2cf6f9c9c6e7f615969b1918f68e03932d",
+    "headCommit": "dea305503ad8827121e8212248c271f1f2f90048",
+    "diff": "diff --git a/gson/src/main/java/com/google/gson/internal/bind/JsonAdapterAnnotationTypeAdapterFactory.java b/gson/src/main/java/com/google/gson/internal/bind/JsonAdapterAnnotationTypeAdapterFactory.java\nindex 30c4f6e9..b52e1573 100644\n--- a/gson/src/main/java/com/google/gson/internal/bind/JsonAdapterAnnotationTypeAdapterFactory.java\n+++ b/gson/src/main/java/com/google/gson/internal/bind/JsonAdapterAnnotationTypeAdapterFactory.java\n@@ -64,7 +64,9 @@ public final class JsonAdapterAnnotationTypeAdapterFactory implements TypeAdapte\n       throw new IllegalArgumentException(\n           \"@JsonAdapter value must be TypeAdapter or TypeAdapterFactory reference.\");\n     }\n+    if (typeAdapter != null) {\n       typeAdapter = typeAdapter.nullSafe();\n+    }\n     return typeAdapter;\n   }\n }\n",
+    "expectations": []
+  },
+  {
+    "name": "holdout-gson-9",
+    "repository": "https://github.com/google/gson",
+    "baseCommit": "874e74a3072f7ff0d2533296698ad126321516d1",
+    "headCommit": "0f66f4fac441f7d7d7bc4afc907454f3fe4c0faa",
+    "diff": "diff --git a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeWriter.java b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeWriter.java\nindex 51dc1f3a..502d5ab9 100644\n--- a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeWriter.java\n+++ b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeWriter.java\n@@ -159,13 +159,6 @@ public final class JsonTreeWriter extends JsonWriter {\n     return this;\n   }\n \n-  @Override public JsonWriter value(Boolean value) throws IOException {\n-    if (value == null) {\n-      return nullValue();\n-    }\n-    put(new JsonPrimitive(value));\n-    return this;\n-  }\n \n   @Override public JsonWriter value(double value) throws IOException {\n     if (!isLenient() && (Double.isNaN(value) || Double.isInfinite(value))) {\ndiff --git a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java\nindex 23ab8a13..0d6d013c 100644\n--- a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java\n+++ b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java\n@@ -162,6 +162,10 @@ public final class TypeAdapters {\n     }\n     @Override\n     public void write(JsonWriter out, Boolean value) throws IOException {\n+      if (value == null) {\n+        out.nullValue();\n+        return;\n+      }\n       out.value(value);\n     }\n   };\ndiff --git a/gson/src/main/java/com/google/gson/stream/JsonWriter.java b/gson/src/main/java/com/google/gson/stream/JsonWriter.java\nindex e2fc1961..a4178eee 100644\n--- a/gson/src/main/java/com/google/gson/stream/JsonWriter.java\n+++ b/gson/src/main/java/com/google/gson/stream/JsonWriter.java\n@@ -473,15 +473,6 @@ public class JsonWriter implements Closeable, Flushable {\n    *\n    * @return this writer.\n    */\n-  public JsonWriter value(Boolean value) throws IOException {\n-    if (value == null) {\n-      return nullValue();\n-    }\n-    writeDeferredName();\n-    beforeValue();\n-    out.write(value ? \"true\" : \"false\");\n-    return this;\n-  }\n \n   /**\n    * Encodes {@code value}.\n",
+    "expectations": [
+      {
+        "ruleId": "R2",
+        "file": "gson/src/main/java/com/google/gson/stream/JsonWriter.java",
+        "method": "value"
+      }
+    ]
+  },
+  {
+    "name": "holdout-gson-9-fixed",
+    "repository": "https://github.com/google/gson",
+    "baseCommit": "0f66f4fac441f7d7d7bc4afc907454f3fe4c0faa",
+    "headCommit": "874e74a3072f7ff0d2533296698ad126321516d1",
+    "diff": "diff --git a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeWriter.java b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeWriter.java\nindex 502d5ab9..51dc1f3a 100644\n--- a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeWriter.java\n+++ b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeWriter.java\n@@ -159,6 +159,13 @@ public final class JsonTreeWriter extends JsonWriter {\n     return this;\n   }\n \n+  @Override public JsonWriter value(Boolean value) throws IOException {\n+    if (value == null) {\n+      return nullValue();\n+    }\n+    put(new JsonPrimitive(value));\n+    return this;\n+  }\n \n   @Override public JsonWriter value(double value) throws IOException {\n     if (!isLenient() && (Double.isNaN(value) || Double.isInfinite(value))) {\ndiff --git a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java\nindex 0d6d013c..23ab8a13 100644\n--- a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java\n+++ b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java\n@@ -162,10 +162,6 @@ public final class TypeAdapters {\n     }\n     @Override\n     public void write(JsonWriter out, Boolean value) throws IOException {\n-      if (value == null) {\n-        out.nullValue();\n-        return;\n-      }\n       out.value(value);\n     }\n   };\ndiff --git a/gson/src/main/java/com/google/gson/stream/JsonWriter.java b/gson/src/main/java/com/google/gson/stream/JsonWriter.java\nindex a4178eee..e2fc1961 100644\n--- a/gson/src/main/java/com/google/gson/stream/JsonWriter.java\n+++ b/gson/src/main/java/com/google/gson/stream/JsonWriter.java\n@@ -473,6 +473,15 @@ public class JsonWriter implements Closeable, Flushable {\n    *\n    * @return this writer.\n    */\n+  public JsonWriter value(Boolean value) throws IOException {\n+    if (value == null) {\n+      return nullValue();\n+    }\n+    writeDeferredName();\n+    beforeValue();\n+    out.write(value ? \"true\" : \"false\");\n+    return this;\n+  }\n \n   /**\n    * Encodes {@code value}.\n",
+    "expectations": []
+  },
+  {
+    "name": "diagnostic-lang-6",
+    "repository": "https://github.com/apache/commons-lang",
+    "baseCommit": "52bcd9b8e82d4d1d287b0d75df1e161aff8c65ab",
+    "headCommit": "f5a83bb90cf7b318ac72823e6b99d01d060abe41",
+    "diff": "diff --git a/src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java b/src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java\nindex 0500460..4d010ea 100644\n--- a/src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java\n+++ b/src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java\n@@ -92,7 +92,7 @@ public abstract class CharSequenceTranslator {\n //          // contract with translators is that they have to understand codepoints \n //          // and they just took care of a surrogate pair\n             for (int pt = 0; pt < consumed; pt++) {\n-                pos += Character.charCount(Character.codePointAt(input, pt));\n+                pos += Character.charCount(Character.codePointAt(input, pos));\n             }\n         }\n     }\n",
+    "expectations": [
+      {
+        "ruleId": "R2",
+        "file": "src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java",
+        "method": "translate"
+      }
+    ]
+  },
+  {
+    "name": "diagnostic-lang-6-fixed",
+    "repository": "https://github.com/apache/commons-lang",
+    "baseCommit": "f5a83bb90cf7b318ac72823e6b99d01d060abe41",
+    "headCommit": "52bcd9b8e82d4d1d287b0d75df1e161aff8c65ab",
+    "diff": "diff --git a/src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java b/src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java\nindex 4d010ea..0500460 100644\n--- a/src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java\n+++ b/src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java\n@@ -92,7 +92,7 @@ public abstract class CharSequenceTranslator {\n //          // contract with translators is that they have to understand codepoints \n //          // and they just took care of a surrogate pair\n             for (int pt = 0; pt < consumed; pt++) {\n+                pos += Character.charCount(Character.codePointAt(input, pt));\n-                pos += Character.charCount(Character.codePointAt(input, pos));\n             }\n         }\n     }\n",
+    "expectations": []
+  }
+]

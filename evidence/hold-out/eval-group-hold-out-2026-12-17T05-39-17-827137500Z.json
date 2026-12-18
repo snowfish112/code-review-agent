@@ -1,0 +1,202 @@
+{
+  "timestamp" : "2026-12-17T05:39:17.716722400Z",
+  "groupFilter" : "hold-out",
+  "model" : "qwen2.5-coder:7b",
+  "temperature" : 0.8,
+  "promptHash" : "0647546a30cc29f8",
+  "gitCommit" : "831de67d3e48",
+  "caseSetVersion" : "e3150858bf7785a0",
+  "cases" : [ {
+    "case" : "h01-freight-quote",
+    "group" : "hold-out",
+    "diffLines" : 131,
+    "methodCount" : 10,
+    "elapsedMs" : 70628,
+    "tokenUsage" : {
+      "calls" : 6,
+      "promptTokens" : 4467,
+      "completionTokens" : 569,
+      "totalTokens" : 5036,
+      "details" : [ {
+        "kind" : "主调用",
+        "target" : "",
+        "promptTokens" : 1783,
+        "completionTokens" : 231,
+        "totalTokens" : 2014,
+        "elapsedMs" : 29631
+      }, {
+        "kind" : "补问",
+        "target" : "heaviest",
+        "promptTokens" : 515,
+        "completionTokens" : 58,
+        "totalTokens" : 573,
+        "elapsedMs" : 7860
+      }, {
+        "kind" : "补问",
+        "target" : "extractCodes",
+        "promptTokens" : 535,
+        "completionTokens" : 76,
+        "totalTokens" : 611,
+        "elapsedMs" : 8806
+      }, {
+        "kind" : "补问",
+        "target" : "updateStatus",
+        "promptTokens" : 540,
+        "completionTokens" : 69,
+        "totalTokens" : 609,
+        "elapsedMs" : 8014
+      }, {
+        "kind" : "补问",
+        "target" : "insuranceFee",
+        "promptTokens" : 510,
+        "completionTokens" : 71,
+        "totalTokens" : 581,
+        "elapsedMs" : 8422
+      }, {
+        "kind" : "定向补问",
+        "target" : "quote·R3",
+        "promptTokens" : 584,
+        "completionTokens" : 64,
+        "totalTokens" : 648,
+        "elapsedMs" : 7813
+      } ]
+    },
+    "expectedCount" : 7,
+    "hits" : 7,
+    "softHits" : 0,
+    "partialHits" : 0,
+    "falsePositives" : 1,
+    "missed" : [ ],
+    "unverifiedCount" : 0,
+    "rejectedCount" : 0,
+    "report" : "▸ 被拒意见救回 6 条（都过同一套门，正文一字未改）：换用语义与签名都匹配的规则 1 条、改到该规则形态唯一成立的方法 5 条。\n▸ 补问筛选（可疑度降序）：8 个方法未被覆盖，4 个有可疑痕迹；实际补问 4 个（上限 6），跳过 4 个。\n▸ 规则定向补问 1 个（方法已被覆盖，但方法体里另一条规则形态成立、没有任何已核实意见报它）：[quote·R3]。\n▸ 确定性规则直报：R5 空 catch 1 条、R8 魔法值 1 条（程序按方法体签名判定，非模型输出）。\n√ 已核实 8 条（已核实引用的代码实体存在、且规则形态与所指方法匹配；不核实意见结论是否说对，仍需人工判断，严重度 P0×6、P1×1、P2×1）\n[R7][P0] 文件:WaybillDao.java | 方法:findByTracking | SQL注入风险，使用字符串拼接查询条件 | 使用PreparedStatement代替字符串拼接\n[R1][P0] 文件:FreightCalculator.java | 方法:quote | SQL注入风险，使用字符串拼接查询条件 | 使用PreparedStatement代替字符串拼接\n[R6][P0] 文件:src/main/java/com/waybill/freight/repository/WaybillDao.java | 方法:findByTracking | 资源未关闭，可能造成资源泄漏 | 使用try-with-resources语句确保资源关闭\n[R2][P0] 文件:src/main/java/com/waybill/freight/service/FreightCalculator.java | 方法:heaviest | 空集合检查 | if (weights.isEmpty()) return 0;\n[R3][P0] 文件:src/main/java/com/waybill/freight/service/FreightCalculator.java | 方法:quote | 除数为0 | 检查是否需要额外的除法操作，并确保除数不为0\n[R5][P0] 文件:WaybillDao.java | 方法:updateStatus | 异常处理：空 catch 吞掉异常 | 记录日志或重新抛出，不要静默忽略\n[R9][P1] 文件:src/main/java/com/waybill/freight/util/LabelPrinter.java | 方法:extractCodes | 循环内正则表达式重复编译 | 将正则表达式编译成 Pattern 对象并缓存起来，避免每次循环都编译\n[R8][P2] 文件:FreightCalculator.java | 方法:insuranceFee | 魔法值：数字字面量直接参与比较且方法内无常量声明 | 提取为具名常量并说明含义\n\n▸ 能力边界：确定性校验只核实代码实体存在性与规则形态，不核实意见结论的真伪；「位置命中」不等于「问题被说对」，已核实意见仍需逐条人工判断。\n■ 规则命中累计: R5×8 R6×7 R7×5 R1×5 R2×5 R9×5\n▸ 模型调用与 token：共 6 次（主调用 1 次 / 补问 4 次 / 定向补问 1 次）；prompt 4467 + completion 569 = 5036 token。"
+  }, {
+    "case" : "h02-insurance-claim",
+    "group" : "hold-out",
+    "diffLines" : 99,
+    "methodCount" : 9,
+    "elapsedMs" : 64841,
+    "tokenUsage" : {
+      "calls" : 3,
+      "promptTokens" : 2430,
+      "completionTokens" : 446,
+      "totalTokens" : 2876,
+      "details" : [ {
+        "kind" : "主调用",
+        "target" : "",
+        "promptTokens" : 1412,
+        "completionTokens" : 283,
+        "totalTokens" : 1695,
+        "elapsedMs" : 36127
+      }, {
+        "kind" : "补问",
+        "target" : "signClaim",
+        "promptTokens" : 505,
+        "completionTokens" : 80,
+        "totalTokens" : 585,
+        "elapsedMs" : 18943
+      }, {
+        "kind" : "补问",
+        "target" : "dailyAllowance",
+        "promptTokens" : 513,
+        "completionTokens" : 83,
+        "totalTokens" : 596,
+        "elapsedMs" : 9721
+      } ]
+    },
+    "expectedCount" : 5,
+    "hits" : 5,
+    "softHits" : 0,
+    "partialHits" : 0,
+    "falsePositives" : 0,
+    "missed" : [ ],
+    "unverifiedCount" : 0,
+    "rejectedCount" : 0,
+    "report" : "▸ 被拒意见救回 2 条（都过同一套门，正文一字未改）：改到该规则形态唯一成立的方法 2 条。\n▸ 补问筛选（可疑度降序）：6 个方法未被覆盖，2 个有可疑痕迹；实际补问 2 个（上限 6），跳过 4 个。\n√ 已核实 5 条（已核实引用的代码实体存在、且规则形态与所指方法匹配；不核实意见结论是否说对，仍需人工判断，严重度 P0×5）\n[R6][P0] 文件:src/main/java/com/policy/claim/repository/ClaimRepository.java | 方法:loadPolicy | 资源未关闭：BufferedReader未关闭 | 使用try-with-resources语句自动关闭资源\n[R4][P0] 文件:src/main/java/com/policy/claim/service/ClaimCalculator.java | 方法:approve | 并发事务：共享状态无同步 | 使用synchronized关键字或并发工具类进行同步\n[R5][P0] 文件:src/main/java/com/policy/claim/repository/ClaimRepository.java | 方法:logAudit | 异常处理：空catch吞异常 | 捕获具体异常并处理或重新抛出异常\n[R7][P0] 文件:CallbackSigner.java | 方法:signClaim | 硬编码密钥 | 将密钥存储在安全的地方，如环境变量或配置文件中\n[R3][P0] 文件:src/main/java/com/policy/claim/service/ClaimCalculator.java | 方法:dailyAllowance | 除数为0 | 添加除数不为0的检查\n\n▸ 能力边界：确定性校验只核实代码实体存在性与规则形态，不核实意见结论的真伪；「位置命中」不等于「问题被说对」，已核实意见仍需逐条人工判断。\n■ 规则命中累计: R5×9 R6×8 R7×6 R1×5 R2×5 R9×5\n▸ 模型调用与 token：共 3 次（主调用 1 次 / 补问 2 次）；prompt 2430 + completion 446 = 2876 token。"
+  }, {
+    "case" : "h03-hotel-booking",
+    "group" : "hold-out",
+    "diffLines" : 118,
+    "methodCount" : 3,
+    "elapsedMs" : 56829,
+    "tokenUsage" : {
+      "calls" : 4,
+      "promptTokens" : 2967,
+      "completionTokens" : 442,
+      "totalTokens" : 3409,
+      "details" : [ {
+        "kind" : "主调用",
+        "target" : "",
+        "promptTokens" : 1385,
+        "completionTokens" : 288,
+        "totalTokens" : 1673,
+        "elapsedMs" : 36961
+      }, {
+        "kind" : "补问",
+        "target" : "totalLines",
+        "promptTokens" : 516,
+        "completionTokens" : 47,
+        "totalTokens" : 563,
+        "elapsedMs" : 5613
+      }, {
+        "kind" : "定向补问",
+        "target" : "readGatewayConfig·R6",
+        "promptTokens" : 527,
+        "completionTokens" : 49,
+        "totalTokens" : 576,
+        "elapsedMs" : 5954
+      }, {
+        "kind" : "定向补问",
+        "target" : "totalLines·R9",
+        "promptTokens" : 539,
+        "completionTokens" : 58,
+        "totalTokens" : 597,
+        "elapsedMs" : 8234
+      } ]
+    },
+    "expectedCount" : 6,
+    "hits" : 6,
+    "softHits" : 0,
+    "partialHits" : 0,
+    "falsePositives" : 1,
+    "missed" : [ ],
+    "unverifiedCount" : 0,
+    "rejectedCount" : 0,
+    "report" : "▸ 被拒意见救回 3 条（都过同一套门，正文一字未改）：改到该规则形态唯一成立的方法 3 条。\n▸ 补问筛选（可疑度降序）：3 个方法未被覆盖，1 个有可疑痕迹；实际补问 1 个（上限 6），跳过 2 个。\n▸ 规则定向补问 2 个（方法已被覆盖，但方法体里另一条规则形态成立、没有任何已核实意见报它）：[readGatewayConfig·R6, totalLines·R9]。\n▸ 确定性规则直报：R5 空 catch 1 条、R8 魔法值 1 条（程序按方法体签名判定，非模型输出）。\n√ 已核实 7 条（已核实引用的代码实体存在、且规则形态与所指方法匹配；不核实意见结论是否说对，仍需人工判断，严重度 P0×5、P1×1、P2×1）\n[R1][P0] 文件:src/main/java/com/stayhub/booking/service/BookingService.java | 方法:confirm | 使用了不正确的运算符，应该是==而不是=，导致可能会进行赋值而不是比较 | 将 = 改为 ==\n[R2][P0] 文件:src/main/java/com/stayhub/booking/service/BookingService.java | 方法:firstRoom | 没有检查slots是否为null或空集合，可能会导致空指针异常 | 添加null和空集合的检查，例如：if (slots == null || slots.isEmpty()) { return null; }\n[R2][P0] 文件:src/main/java/com/stayhub/booking/service/BookingService.java | 方法:confirm | 没有检查booking是否为null，可能会导致空指针异常 | 添加对booking的空检查，例如：if (booking == null) { throw new IllegalArgumentException(\"null booking\"); }\n[R6][P0] 文件:GatewayClient.java | 方法:readGatewayConfig | Scanner 对象未关闭 | 在 finally 块中关闭 Scanner 对象\n[R5][P0] 文件:GatewayClient.java | 方法:parseAmount | 异常处理：空 catch 吞掉异常 | 记录日志或重新抛出，不要静默忽略\n[R9][P1] 文件:src/main/java/com/stayhub/booking/rule/PricingRules.java | 方法:totalLines | 循环内IO操作可能导致性能问题 | 将IO操作移到循环外\n[R8][P2] 文件:BookingService.java | 方法:discountPercent | 魔法值：数字字面量直接参与比较且方法内无常量声明 | 提取为具名常量并说明含义\n\n▸ 能力边界：确定性校验只核实代码实体存在性与规则形态，不核实意见结论的真伪；「位置命中」不等于「问题被说对」，已核实意见仍需逐条人工判断。\n■ 规则命中累计: R5×10 R6×9 R2×7 R7×6 R1×6 R9×6\n▸ 模型调用与 token：共 4 次（主调用 1 次 / 补问 1 次 / 定向补问 2 次）；prompt 2967 + completion 442 = 3409 token。"
+  } ],
+  "totalExpected" : 18,
+  "totalHits" : 18,
+  "totalSoftHits" : 0,
+  "totalPartialHits" : 0,
+  "totalFalsePositives" : 2,
+  "recall" : 1.0,
+  "softRecall" : 1.0,
+  "lenientRecall" : 1.0,
+  "precision" : 0.9,
+  "totalRejected" : 0,
+  "suspectedHallucinationRate" : 0.0,
+  "totalElapsedMs" : 192300,
+  "totalElapsedSec" : 192.3,
+  "totalModelCalls" : 13,
+  "totalPromptTokens" : 9864,
+  "totalCompletionTokens" : 1457,
+  "totalTokens" : 11321,
+  "groups" : {
+    "hold-out" : {
+      "cases" : 3,
+      "expectedCount" : 18,
+      "hits" : 18,
+      "falsePositives" : 2,
+      "rejected" : 0,
+      "recall" : 1.0,
+      "precision" : 0.9,
+      "suspectedHallucinationRate" : 0.0,
+      "elapsedMs" : 192298,
+      "elapsedSec" : 192.3,
+      "modelCalls" : 13,
+      "promptTokens" : 9864,
+      "completionTokens" : 1457,
+      "totalTokens" : 11321
+    }
+  }
+}

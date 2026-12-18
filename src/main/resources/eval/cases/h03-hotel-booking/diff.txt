@@ -1,0 +1,118 @@
+diff --git a/src/main/java/com/stayhub/booking/pay/GatewayClient.java b/src/main/java/com/stayhub/booking/pay/GatewayClient.java
+index bd34d0e..36ef4d6 100644
+--- a/src/main/java/com/stayhub/booking/pay/GatewayClient.java
++++ b/src/main/java/com/stayhub/booking/pay/GatewayClient.java
+@@ -1,27 +1,25 @@
+ package com.stayhub.booking.pay;
+ 
+ import java.io.File;
+ import java.io.IOException;
+ import java.util.Scanner;
+ 
+ public class GatewayClient {
+ 
+     public String readGatewayConfig(String path) throws IOException {
+-        try (Scanner scanner = new Scanner(new File(path))) {
+-            return scanner.hasNextLine() ? scanner.nextLine() : "";
+-        }
++        Scanner scanner = new Scanner(new File(path));
++        return scanner.hasNextLine() ? scanner.nextLine() : "";
+     }
+ 
+     public int parseAmount(String raw) {
+         try {
+             return Integer.parseInt(raw.trim());
+         } catch (NumberFormatException e) {
+-            System.err.println("bad amount: " + raw);
+-            return 0;
+         }
++        return 0;
+     }
+ 
+     public String gatewayVersion() {
+         return "v2";
+     }
+ }
+diff --git a/src/main/java/com/stayhub/booking/rule/PricingRules.java b/src/main/java/com/stayhub/booking/rule/PricingRules.java
+index 373e2e1..efd0ba9 100644
+--- a/src/main/java/com/stayhub/booking/rule/PricingRules.java
++++ b/src/main/java/com/stayhub/booking/rule/PricingRules.java
+@@ -3,11 +3,24 @@ package com.stayhub.booking.rule;
+ import java.io.IOException;
+ import java.nio.file.Files;
+ import java.nio.file.Path;
+ import java.util.List;
+ 
+ public class PricingRules {
+ 
+     public int ruleCount(List<Path> ruleFiles) {
+         return ruleFiles.size();
+     }
++
++    // 汇总所有规则文件的行数
++    public int totalLines(List<Path> ruleFiles) throws IOException {
++        int total = 0;
++        for (Path p : ruleFiles) {
++            total += Files.readAllLines(p).size();
++        }
++        return total;
++    }
++
++    public String readRule(Path ruleFile) throws IOException {
++        return Files.readString(ruleFile);
++    }
+ }
+diff --git a/src/main/java/com/stayhub/booking/service/BookingService.java b/src/main/java/com/stayhub/booking/service/BookingService.java
+index 19663a2..115720e 100644
+--- a/src/main/java/com/stayhub/booking/service/BookingService.java
++++ b/src/main/java/com/stayhub/booking/service/BookingService.java
+@@ -1,38 +1,38 @@
+ package com.stayhub.booking.service;
+ 
+ import java.math.BigDecimal;
+ import java.util.List;
+ 
+ public class BookingService {
+ 
+-    private static final int GROUP_LARGE = 10;
+-    private static final int GROUP_SMALL = 5;
+-    private static final int LARGE_GROUP_RATE = 15;
+-    private static final int SMALL_GROUP_RATE = 8;
+-
+     public BigDecimal confirm(Booking booking, Room room) {
+         int nights = booking.getNights();
+-        if (nights == 0) {
++        if (nights = 0) {
+             throw new IllegalArgumentException("empty stay");
+         }
+         BigDecimal rate = room.getRate();
+         return rate.multiply(BigDecimal.valueOf(nights));
+     }
+ 
+     public Slot firstRoom(List<Slot> slots) {
+-        if (slots == null || slots.isEmpty()) {
+-            return null;
+-        }
+         return slots.get(0);
+     }
+ 
+     public int discountPercent(int rooms) {
+-        if (rooms >= GROUP_LARGE) return LARGE_GROUP_RATE;
+-        if (rooms >= GROUP_SMALL) return SMALL_GROUP_RATE;
++        if (rooms >= 10) return 15;
++        if (rooms >= 5) return 8;
+         return 0;
+     }
+ 
+     public String hotelName() {
+         return "StayHub";
+     }
++
++    public int confirmedNights(Booking booking) {
++        int nights = booking.getNights();
++        if (nights <= 0) {
++            return 0;
++        }
++        return nights;
++    }
+ }

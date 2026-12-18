@@ -1,0 +1,6 @@
+R1 | BookingService.java | confirm
+R2 | BookingService.java | firstRoom
+R8 | BookingService.java | discountPercent
+R6 | GatewayClient.java | readGatewayConfig
+R5 | GatewayClient.java | parseAmount
+R9 | PricingRules.java | totalLines

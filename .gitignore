@@ -1,0 +1,79 @@
+target/
+.idea/
+*.iml
+.vscode/
+
+# WorkBuddy 工作目录（会话记忆、skills）——不进版本库
+.workbuddy/
+
+# 切勿提交密钥 / 本地配置
+.env
+*.local.yml
+
+# 评审反馈沉淀（运行时产物）
+review-history.json
+
+# 人工误报标注清单（内容准确率的唯一数据源，属运行数据）
+false-positives.json
+
+# 单次评审存档 / 报告目录 / Agent 轨迹（运行产物，不进版本库）
+review-report-*.json
+reports/
+agent-trace-*.json
+
+# 评测 / 实验运行时产物：只留在本地，不进版本库。
+# eval_trend.py 依赖 eval-report-*.json 计算多轮均值，别把它们提交上去，
+# 但清理时请保留最近几份，否则波动基线会清零。
+eval-report-*.json
+eval-after-*.json
+eval-final-*.json
+eval-cap6-*.json
+eval-latest.json
+*.log
+exp*_output.txt
+real-c01.diff
+
+# 历史报告归档（本地保留，不提交）
+archive/
+
+# 按分组单跑的评测结果（如 hold-out N=3），与整轮 eval-report-* 分开存放；
+# 已固化到仓库的评测证据从忽略规则中放行，避免文档链接失效。
+eval-group-*.json
+!evidence/hold-out/eval-group-hold-out-*.json
+!evidence/upstream-run/eval-group-external-*.json
+
+# 私人笔记和本机资料
+/docs/interview.md
+/意见.md
+/.private/
+*.bundle
+*.local.yaml
+.env.*
+!.env.example
+application-local.yml
+application-local.yaml
+application-local.properties
+*.pem
+*.key
+*.jks
+*.p12
+*.pfx
+
+# 工具缓存与临时文件
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.tmp
+*.bak
+
+# 本地评测的审阅草稿
+/packet.json
+/labels.json
+/case-packet.json
+/inspection.json
+/frozen.json
+/links.json

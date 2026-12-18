@@ -1,0 +1,8 @@
+R4 | StockService.java | reserve
+R1 | StockService.java | computeFee
+R7 | StockDao.java | findBySku
+R6 | StockDao.java | findBySku
+R5 | StockDao.java | loadRule
+R2 | SettlementService.java | latest
+R9 | SettlementService.java | filterTag
+R8 | SettlementService.java | stateLabel

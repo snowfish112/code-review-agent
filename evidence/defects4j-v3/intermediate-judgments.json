@@ -1,0 +1,120 @@
+{
+  "labels": {
+    "packetId": "d57519c7b1118faa71309db1e65dc6315a14e53fbbad17b226ac8a83764750d3",
+    "reviewer": "Codex reviewed against the frozen Defects4J trigger inventory and patch",
+    "judgments": [
+      {
+        "id": "0831f4c9167afe09a6594bb3acd70ab0c222317573ff86afa27043de5c02dd24",
+        "outcome": "correct",
+        "reason": "The header index can exceed the short record length. Restoring the upper bound protects exactly that access."
+      },
+      {
+        "id": "30980c0f6e1c98c279815d376161ad0b9cd7f05f2afa1036034b94a6a65749de",
+        "outcome": "correct",
+        "reason": "The adapter factory may return null. The advice guards the nullSafe dereference and preserves the null result."
+      },
+      {
+        "id": "449252246a59da57627cb114bcf05e71990910784302efb0cd31cdcfd4d675f4",
+        "outcome": "correct",
+        "reason": "Direct callers passing a null Boolean lose the boxed overload and unbox before entry. Keeping the overload covers callers outside the newly guarded adapter."
+      },
+      {
+        "id": "61fc90b48ca309a67caa44a048c189a4162999899d886572deaaf3d51f4a40da",
+        "outcome": "incorrect",
+        "reason": "A bounds check alone leaves the wrong moving position used for code point lookup and may still skip input. It does not fix the surrogate pair regression."
+      },
+      {
+        "id": "69f3b51761390a7f744f31469d9cfc5b95e61bec8b334cc164ac7022585edab8",
+        "outcome": "correct",
+        "reason": "With no header the mapping is null. The removed return prevented entrySet from dereferencing it."
+      },
+      {
+        "id": "6cc7c5c392a22a1600595e1d02bba32108b294c449b30673f1dab19f57c04d32",
+        "outcome": "incorrect",
+        "reason": "The removed writer method performs output. There is no end-of-input read and the advice does not address null unboxing."
+      },
+      {
+        "id": "78aa46f9edf9f64cdbecd2fb9db9d941ac30e51e52d6712f3cf3f39fa7259be7",
+        "outcome": "incorrect",
+        "reason": "The current code explicitly checks typeAdapter != null around the only call. The suggested check already exists."
+      },
+      {
+        "id": "8e1ee3c2a00b28b37c1884c5cae83ea91675f4a026a9cdc2b7f2db1560fb650e",
+        "outcome": "incorrect",
+        "reason": "The patched branch already returns null immediately after conditional advancement. A bare return is invalid in this value-returning method."
+      },
+      {
+        "id": "ac74ac9cfb5a8cbac8c565fd98cd755d90b6af7e235f3842172679199387d1a9",
+        "outcome": "correct",
+        "reason": "The empty-key path can consume at EOF. Returning to conditional advancement prevents the extra read on the failing attribute input."
+      },
+      {
+        "id": "c4cd7f76a35dc9cc2a4eaeb6bd76ecada8305c977544cbf5755ee74717a4dd59",
+        "outcome": "correct",
+        "reason": "With no header, the null map is passed to the copy constructor. Restoring the null branch avoids that exception."
+      },
+      {
+        "id": "cf2045c7d882574e900a9bff57aa65e22d92edd9658b904fcf4e3fd9d8570248",
+        "outcome": "incorrect",
+        "reason": "No end-of-input read occurs in this output overload. The advice cannot protect a direct caller against unboxing."
+      },
+      {
+        "id": "e7f4bef1216f2251387da2489b2df2b1b4b3c1f2948876fb7135cca945e51677",
+        "outcome": "correct",
+        "reason": "A parentless node has no owner document. The removed helper provided a fallback before the settings lookup."
+      },
+      {
+        "id": "efd243b3cdf0b5c11113c1f231ea50e8a3924a69e45775cd95e529304c0a12ba",
+        "outcome": "correct",
+        "reason": "The only array access in this patch is values[col]. An index range check covers the short record failure, already matched once."
+      },
+      {
+        "id": "f067fe5b53d03b731f263ef0bdfa34c807ee3a32ba2af1c063b111848eb6585b",
+        "outcome": "insufficient_context",
+        "reason": "The missing headerMap check is relevant, but the additional claim about the returned map being empty is ambiguous and does not explain the copy failure."
+      }
+    ]
+  },
+  "links": {
+    "packetId": "d57519c7b1118faa71309db1e65dc6315a14e53fbbad17b226ac8a83764750d3",
+    "inventoryId": "0f43f4f5b90aedef4816f3004c3bc79f840993b78283fe4b4e69797d3f552ebd",
+    "reviewer": "Codex reviewed against the frozen Defects4J trigger inventory and patch",
+    "matches": [
+      {
+        "defectId": "diagnostic-csv-6",
+        "opinionId": "0831f4c9167afe09a6594bb3acd70ab0c222317573ff86afa27043de5c02dd24",
+        "reason": "The header index can exceed the short record length. Restoring the upper bound protects exactly that access."
+      },
+      {
+        "defectId": "holdout-gson-6",
+        "opinionId": "30980c0f6e1c98c279815d376161ad0b9cd7f05f2afa1036034b94a6a65749de",
+        "reason": "The adapter factory may return null. The advice guards the nullSafe dereference and preserves the null result."
+      },
+      {
+        "defectId": "holdout-gson-9",
+        "opinionId": "449252246a59da57627cb114bcf05e71990910784302efb0cd31cdcfd4d675f4",
+        "reason": "Direct callers passing a null Boolean lose the boxed overload and unbox before entry. Keeping the overload covers callers outside the newly guarded adapter."
+      },
+      {
+        "defectId": "diagnostic-csv-9",
+        "opinionId": "69f3b51761390a7f744f31469d9cfc5b95e61bec8b334cc164ac7022585edab8",
+        "reason": "With no header the mapping is null. The removed return prevented entrySet from dereferencing it."
+      },
+      {
+        "defectId": "holdout-jsoup-5",
+        "opinionId": "ac74ac9cfb5a8cbac8c565fd98cd755d90b6af7e235f3842172679199387d1a9",
+        "reason": "The empty-key path can consume at EOF. Returning to conditional advancement prevents the extra read on the failing attribute input."
+      },
+      {
+        "defectId": "diagnostic-csv-4",
+        "opinionId": "c4cd7f76a35dc9cc2a4eaeb6bd76ecada8305c977544cbf5755ee74717a4dd59",
+        "reason": "With no header, the null map is passed to the copy constructor. Restoring the null branch avoids that exception."
+      },
+      {
+        "defectId": "holdout-jsoup-8",
+        "opinionId": "e7f4bef1216f2251387da2489b2df2b1b4b3c1f2948876fb7135cca945e51677",
+        "reason": "A parentless node has no owner document. The removed helper provided a fallback before the settings lookup."
+      }
+    ]
+  }
+}

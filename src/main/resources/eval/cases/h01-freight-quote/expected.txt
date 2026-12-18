@@ -1,0 +1,7 @@
+R1 | FreightCalculator.java | quote
+R2 | FreightCalculator.java | heaviest
+R8 | FreightCalculator.java | insuranceFee
+R7 | WaybillDao.java | findByTracking
+R6 | WaybillDao.java | findByTracking
+R5 | WaybillDao.java | updateStatus
+R9 | LabelPrinter.java | extractCodes

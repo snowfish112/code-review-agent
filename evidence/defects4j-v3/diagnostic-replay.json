@@ -1,0 +1,47 @@
+{
+  "method": "Feed archived opinion and original case Diff to the final CommentVerifier, without any model generation.",
+  "entries": [
+    {
+      "case": "diagnostic-csv-4",
+      "ruleId": "R2",
+      "text": "[R2][P0] 文件:CSVParser.java | 方法:getHeaderMap | 未检查 headerMap 是否为 null | 添加空值检查",
+      "baselineSection": "×",
+      "finalVerifier": "UNVERIFIED"
+    },
+    {
+      "case": "diagnostic-csv-6",
+      "ruleId": "R1",
+      "text": "[R1][P0] 文件:CSVRecord.java | 方法:putIn | ==误写为=/同行多算术导致优先级或整数截断 | 将 == 改为 =",
+      "baselineSection": "√",
+      "finalVerifier": "REJECT"
+    },
+    {
+      "case": "diagnostic-csv-6-fixed",
+      "ruleId": "R2",
+      "text": "[R2][P0] 文件:CSVRecord.java | 方法:putIn | 越界访问数组 values | 添加边界检查，确保 col < values.length",
+      "baselineSection": "√",
+      "finalVerifier": "REJECT"
+    },
+    {
+      "case": "diagnostic-csv-9-fixed",
+      "ruleId": "R2",
+      "text": "[R2][P0] 文件:CSVRecord.java | 方法:putIn | 未处理mapping为null的情况 | 添加对mapping为null的检查",
+      "baselineSection": "√",
+      "finalVerifier": "REJECT"
+    },
+    {
+      "case": "diagnostic-lang-6",
+      "ruleId": "R1",
+      "text": "[R1][P0] 文件:src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java | 方法:translate | 使用了 `Character.codePointAt(input, pt)` 而不是 `Character.codePointAt(input, pos)`，可能导致索引错误。 | 使用 `Character.codePointAt(input, pos)` 代替 `Character.codePointAt(input, pt)`。",
+      "baselineSection": "√",
+      "finalVerifier": "REJECT"
+    },
+    {
+      "case": "diagnostic-lang-6-fixed",
+      "ruleId": "R1",
+      "text": "[R1][P0] 文件:CharSequenceTranslator.java | 方法:translate | pos 变量在循环中被错误地递增，导致循环无法正确处理字符位置 | 将 pos += Character.charCount(Character.codePointAt(input, pos)); 改为 pos += Character.charCount(Character.codePointAt(input, pt));",
+      "baselineSection": "√",
+      "finalVerifier": "REJECT"
+    }
+  ]
+}

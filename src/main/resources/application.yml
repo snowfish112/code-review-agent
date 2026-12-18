@@ -1,0 +1,40 @@
+server:
+  port: 8080
+  # 只监听本机回环。14 个接口无鉴权、/repo 能读任意目录、写操作无保护——
+  # 默认不把服务暴露到局域网；确需共享再改 0.0.0.0，并自行加前置鉴权/防火墙。
+  address: 127.0.0.1
+
+review:
+  # 模型调用 HTTP 超时（改动见 config/ModelClientConfig）：读超时后由 best-of-2 自动重试一次。
+  # 实测最慢的整仓评审单次调用约 1~2 分钟，默认 300s 给足余量，同时保证挂死时能返回错误。
+  model:
+    connect-timeout: 5s
+    read-timeout: 300s
+  # /repo 允许访问的根目录（逗号分隔）。默认用户主目录；留空 = 不额外限制（旧行为）。
+  allowed-roots: ${user.home}
+  # 报告存档目录（review-report-*.json / eval-report-*.json 的读写都走这里）。
+  # 默认 "." 即工作目录，保持既有趋势数据可见；可改为独立目录避免污染根目录。
+  report-dir: "."
+  # 评审反馈沉淀文件（Outdated Rate 采纳记录 + 规则命中统计），相对应用工作目录
+  history-file: review-history.json
+  # 人工确认的误报清单。校验门验不了结论真伪，这份标注是「内容准确率」唯一诚实的数据来源；
+  # 没有标注时趋势页显示「未标注」，绝不默认算满分。实弹试跑可用独立文件隔离，避免污染主清单。
+  false-positive-file: false-positives.json
+
+spring:
+  ai:
+    ollama:
+      # 正式运行使用本地 Ollama，评测基线为 qwen2.5-coder:7b。
+      base-url: http://localhost:11434
+      chat:
+        model: qwen2.5-coder:7b
+        options:
+          temperature: 0.8
+
+# OpenAPI 文档（只读文档，不改变任何评审逻辑）。
+# /swagger-ui.html 在线试接口；/v3/api-docs 是机器可读的 OpenAPI JSON。
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs

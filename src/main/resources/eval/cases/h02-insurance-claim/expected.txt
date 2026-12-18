@@ -1,0 +1,5 @@
+R3 | ClaimCalculator.java | dailyAllowance
+R4 | ClaimCalculator.java | approve
+R6 | ClaimRepository.java | loadPolicy
+R5 | ClaimRepository.java | logAudit
+R7 | CallbackSigner.java | signClaim

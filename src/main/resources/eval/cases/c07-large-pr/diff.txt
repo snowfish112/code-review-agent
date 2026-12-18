@@ -1,0 +1,114 @@
+diff --git a/src/main/java/com/example/order/OrderReportService.java b/src/main/java/com/example/order/OrderReportService.java
+index aaaa111..bbbb222 100644
+--- a/src/main/java/com/example/order/OrderReportService.java
++++ b/src/main/java/com/example/order/OrderReportService.java
+@@ -1,11 +1,57 @@
+ package com.example.order;
+ 
+ import java.io.IOException;
+ import java.nio.file.Path;
+ import java.util.List;
+ import java.util.Locale;
+ import java.util.Scanner;
+ import java.util.regex.Pattern;
+
+ public class OrderReportService {
++    private String period;
++
++    String getReportTitle() {
++        return "订单报表";
++    }
++
++    void setPeriod(String p) {
++        this.period = p;
++    }
++
++    String firstOrder(List<String> ids) {
++        return ids.get(0);
++    }
++
++    double ratio(int total, int count) {
++        return total / count;
++    }
++
++    String formatAmount(long cents) {
++        return String.valueOf(cents);
++    }
++
++    String labelOf(String code) {
++        return code.trim().toUpperCase(Locale.ROOT);
++    }
++
++    int countOf(List<String> rows) {
++        return rows.size();
++    }
++
++    List<String> matchesTag(List<String> logs, String tag) {
++        List<String> hits = new java.util.ArrayList<>();
++        for (String line : logs) {
++            if (Pattern.compile(tag).matcher(line).find()) hits.add(line);
++        }
++        return hits;
++    }
++
++    String statusLabel(int status) {
++        return status == 3 ? "已发货" : "待处理";
++    }
++
++    String readTemplate(String text) {
++        Scanner sc = new Scanner(text);
++        return sc.nextLine();
++    }
+ }
+diff --git a/src/main/java/com/example/order/OrderExportDao.java b/src/main/java/com/example/order/OrderExportDao.java
+index cccc333..dddd444 100644
+--- a/src/main/java/com/example/order/OrderExportDao.java
++++ b/src/main/java/com/example/order/OrderExportDao.java
+@@ -1,11 +1,46 @@
+ package com.example.order;
+ 
+ import java.io.IOException;
+ import java.nio.file.Files;
+ import java.nio.file.Path;
+ import java.sql.Connection;
+ import java.sql.ResultSet;
+ import java.sql.Statement;
+ import java.util.List;
+ 
+ public class OrderExportDao {
++    String tableName() {
++        return "t_order_export";
++    }
++
++    List<String> columns() {
++        return List.of("id", "amount", "status");
++    }
++
++    ResultSet lookupByUser(Connection conn, String user) {
++        Statement st = conn.createStatement();
++        return st.executeQuery("SELECT * FROM t_order_export WHERE user = '" + user + "'");
++    }
++
++    String loadConfig(Path path) {
++        try {
++            return Files.readString(path);
++        } catch (IOException e) {
++        }
++    }
++
++    String headOf(List<String> lines) {
++        return lines.get(0);
++    }
++
++    String describe(String id) {
++        return "export-" + id;
++    }
++
++    boolean isEnabled() {
++        return true;
++    }
++
++    String buildKey(String a, String b) {
++        return a.concat(b);
++    }
+ }

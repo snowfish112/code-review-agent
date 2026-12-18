@@ -1,0 +1,99 @@
+diff --git a/src/main/java/com/policy/claim/repository/ClaimRepository.java b/src/main/java/com/policy/claim/repository/ClaimRepository.java
+index cd41b96..3901c1f 100644
+--- a/src/main/java/com/policy/claim/repository/ClaimRepository.java
++++ b/src/main/java/com/policy/claim/repository/ClaimRepository.java
+@@ -1,8 +1,11 @@
+ package com.policy.claim.repository;
+ 
++import java.io.BufferedReader;
++import java.io.FileReader;
+ import java.io.IOException;
+ import java.nio.file.Files;
+ import java.nio.file.Path;
++import java.nio.file.StandardOpenOption;
+ import java.util.List;
+ 
+ public class ClaimRepository {
+@@ -18,4 +21,27 @@ public class ClaimRepository {
+             return stream.map(p -> p.getFileName().toString()).sorted().toList();
+         }
+     }
++
++    // 读取保单首行摘要（老接口，先保留）
++    public String loadPolicy(String policyNo) throws IOException {
++        BufferedReader reader = new BufferedReader(new FileReader(policyDir.resolve(policyNo + ".json").toFile()));
++        String first = reader.readLine();
++        return first == null ? "" : first;
++    }
++
++    public String loadPolicySafe(String policyNo) throws IOException {
++        try (BufferedReader reader = new BufferedReader(new FileReader(policyDir.resolve(policyNo + ".json").toFile()))) {
++            String first = reader.readLine();
++            return first == null ? "" : first;
++        }
++    }
++
++    // 审计日志：写失败不影响主流程
++    public void logAudit(String line) {
++        try {
++            Files.writeString(policyDir.resolve("audit.log"), line + System.lineSeparator(),
++                    StandardOpenOption.CREATE, StandardOpenOption.APPEND);
++        } catch (IOException e) {
++        }
++    }
+ }
+diff --git a/src/main/java/com/policy/claim/service/ClaimCalculator.java b/src/main/java/com/policy/claim/service/ClaimCalculator.java
+index 13be876..1ec8004 100644
+--- a/src/main/java/com/policy/claim/service/ClaimCalculator.java
++++ b/src/main/java/com/policy/claim/service/ClaimCalculator.java
+@@ -16,4 +16,30 @@ public class ClaimCalculator {
+     public boolean canApprove(String claimId) {
+         return approvals.getOrDefault(claimId, 0) < MAX_APPROVALS;
+     }
++
++    // 住院津贴按天均摊（单位：分）
++    public int dailyAllowance(int totalCents, int days) {
++        int perDay = totalCents / days;
++        return perDay > 0 ? perDay : 0;
++    }
++
++    public int dailyAllowanceSafe(int totalCents, int days) {
++        if (days <= 0) return 0;
++        return totalCents / days;
++    }
++
++    // 审批通过后异步累计计数
++    public void approve(String claimId) {
++        int done = approvals.getOrDefault(claimId, 0);
++        if (done < MAX_APPROVALS) {
++            new Thread(() -> approvals.put(claimId, done + 1)).start();
++        }
++    }
++
++    public synchronized void approveSafely(String claimId) {
++        int done = approvals.getOrDefault(claimId, 0);
++        if (done < MAX_APPROVALS) {
++            approvals.put(claimId, done + 1);
++        }
++    }
+ }
+diff --git a/src/main/java/com/policy/claim/web/CallbackSigner.java b/src/main/java/com/policy/claim/web/CallbackSigner.java
+index e6aef41..5a97863 100644
+--- a/src/main/java/com/policy/claim/web/CallbackSigner.java
++++ b/src/main/java/com/policy/claim/web/CallbackSigner.java
+@@ -5,4 +5,15 @@ public class CallbackSigner {
+     public String channelName() {
+         return "claim-gateway";
+     }
++
++    // 回调请求签名
++    public String signClaim(String payload) {
++        String secret = "sk-claim-7d31c9a4";
++        return payload + ":" + secret;
++    }
++
++    public String signClaimFromEnv(String payload) {
++        String secret = System.getenv("CLAIM_CALLBACK_SECRET");
++        return payload + ":" + secret;
++    }
+ }

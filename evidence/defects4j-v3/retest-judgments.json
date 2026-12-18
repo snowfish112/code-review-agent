@@ -1,0 +1,55 @@
+{
+  "labels": {
+    "packetId": "15cc5f98e25bc9ede4e947f9debd01db198dce1057c8c4feb04589521d5d626e",
+    "reviewer": "Codex checked against active diff and published trigger tests",
+    "judgments": [
+      {
+        "id": "0fa0dc2e9e9eddf3b421706a6805c6d4f102418302692e64f82d24d6be89f16d",
+        "outcome": "incorrect",
+        "reason": "The trigger test fails on an exhausted non-null queue in TokenQueue.consume, not a null tq. A null check would not address the out-of-bounds access."
+      },
+      {
+        "id": "2d07d6e29c3222d5a54c8403785850d3c237cdd35e2fcea6e101f45bf85cdd27",
+        "outcome": "insufficient_context",
+        "reason": "The opinion does not establish the removed boxed Boolean overload, the changed overload resolution, or the null-unboxing trigger. The vague advice cannot be checked against the regression."
+      },
+      {
+        "id": "62cb49d97e0e163dfbb2e5d5091547dd9bf05ea86c7754173133ffcf675bfc79",
+        "outcome": "insufficient_context",
+        "reason": "The opinion does not establish the removed boxed Boolean overload, the changed overload resolution, or the null-unboxing trigger. The vague advice cannot be checked against the regression."
+      },
+      {
+        "id": "730764b63b4dee5e821a5e8123dff90b4d09d8bfa5d0d339d9f01ed8f735263f",
+        "outcome": "incorrect",
+        "reason": "The early return is the null guard; it prevents the alleged dereference and matches the upstream fix."
+      },
+      {
+        "id": "75083f8daaff49915d46aa0fb45e91bd0d32953b9a3300c621b71f3ba9211bc5",
+        "outcome": "incorrect",
+        "reason": "pos is a variable, not a hardcoded index. The defect comes from reading a code point at the moving output position instead of the consumed count, so an extra bounds check does not implement the upstream correction."
+      },
+      {
+        "id": "79c3ee57fb8df96f25ab9fcd86d0d450332562aa26970aece8c2affc8daceded",
+        "outcome": "insufficient_context",
+        "reason": "The array-bound concern and length-check advice match CSV-111. The same opinion also asserts unverified null risks in mapping and values, so the complete opinion is not confirmed."
+      },
+      {
+        "id": "c679bff2bf20f43201de296f706202c48673c965176dd7e0625eae63b000607d",
+        "outcome": "correct",
+        "reason": "The null mapping is dereferenced by entrySet after removal of its early return. This is the externally reproduced NPE and restoring the guard addresses it."
+      }
+    ]
+  },
+  "links": {
+    "packetId": "15cc5f98e25bc9ede4e947f9debd01db198dce1057c8c4feb04589521d5d626e",
+    "inventoryId": "0f43f4f5b90aedef4816f3004c3bc79f840993b78283fe4b4e69797d3f552ebd",
+    "reviewer": "Codex checked against active diff and published trigger tests",
+    "matches": [
+      {
+        "defectId": "diagnostic-csv-9",
+        "opinionId": "c679bff2bf20f43201de296f706202c48673c965176dd7e0625eae63b000607d",
+        "reason": "The null mapping is dereferenced by entrySet after removal of its early return. This is the externally reproduced NPE and restoring the guard addresses it."
+      }
+    ]
+  }
+}

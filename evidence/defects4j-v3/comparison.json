@@ -1,0 +1,227 @@
+{
+  "settings": {
+    "caseSetVersion": "a17fef13d4fb4cec",
+    "scoringVersion": "location-fields-v2",
+    "model": "qwen2.5-coder:7b",
+    "temperature": 0.8,
+    "requestOptions": {
+      "format": "json",
+      "keepAlive": "10m",
+      "numCtx": 4096
+    }
+  },
+  "retest": {
+    "holdout": {
+      "cases": 8,
+      "strictHits": 0,
+      "knownDefects": 4,
+      "rejected": 7,
+      "affectedFixedControls": 0,
+      "fixedControls": 4,
+      "content": {
+        "correct": 0,
+        "incorrect": 1,
+        "insufficient_context": 2,
+        "unlabeled": 0,
+        "coverage": 1.0,
+        "contentAccuracy": 0.0
+      },
+      "knownDefectRecall": {
+        "inventoryId": "458e5c48b90c754ccf99fb5f5e3d80c64b7d4769f5d436b768c9806c982753e2",
+        "inspectedCases": 8,
+        "totalCases": 8,
+        "knownDefects": 4,
+        "found": 0,
+        "missed": [
+          "holdout-gson-6",
+          "holdout-gson-9",
+          "holdout-jsoup-5",
+          "holdout-jsoup-8"
+        ],
+        "semanticRecall": 0.0
+      },
+      "visibleBySection": {
+        "√": 3
+      },
+      "visibleBySource": {
+        "model": 3
+      }
+    },
+    "diagnostic": {
+      "cases": 8,
+      "strictHits": 2,
+      "knownDefects": 4,
+      "rejected": 5,
+      "affectedFixedControls": 1,
+      "fixedControls": 4,
+      "content": {
+        "correct": 1,
+        "incorrect": 2,
+        "insufficient_context": 1,
+        "unlabeled": 0,
+        "coverage": 1.0,
+        "contentAccuracy": 0.3333333333333333
+      },
+      "knownDefectRecall": {
+        "inventoryId": "ad2229f6aee009d03cf8074bc3d5eefc7beaee425fbf2719bbf0fe36998e8324",
+        "inspectedCases": 8,
+        "totalCases": 8,
+        "knownDefects": 4,
+        "found": 1,
+        "missed": [
+          "diagnostic-csv-4",
+          "diagnostic-csv-6",
+          "diagnostic-lang-6"
+        ],
+        "semanticRecall": 0.25
+      },
+      "visibleBySection": {
+        "√": 4
+      },
+      "visibleBySource": {
+        "model": 4
+      }
+    },
+    "all": {
+      "cases": 16,
+      "strictHits": 2,
+      "knownDefects": 8,
+      "rejected": 12,
+      "affectedFixedControls": 1,
+      "fixedControls": 8,
+      "content": {
+        "correct": 1,
+        "incorrect": 3,
+        "insufficient_context": 3,
+        "unlabeled": 0,
+        "coverage": 1.0,
+        "contentAccuracy": 0.25
+      },
+      "knownDefectRecall": {
+        "inventoryId": "0f43f4f5b90aedef4816f3004c3bc79f840993b78283fe4b4e69797d3f552ebd",
+        "inspectedCases": 16,
+        "totalCases": 16,
+        "knownDefects": 8,
+        "found": 1,
+        "missed": [
+          "diagnostic-csv-4",
+          "diagnostic-csv-6",
+          "diagnostic-lang-6",
+          "holdout-gson-6",
+          "holdout-gson-9",
+          "holdout-jsoup-5",
+          "holdout-jsoup-8"
+        ],
+        "semanticRecall": 0.125
+      },
+      "visibleBySection": {
+        "√": 7
+      },
+      "visibleBySource": {
+        "model": 7
+      }
+    }
+  },
+  "final": {
+    "holdout": {
+      "cases": 8,
+      "strictHits": 1,
+      "knownDefects": 4,
+      "rejected": 6,
+      "affectedFixedControls": 0,
+      "fixedControls": 4,
+      "content": {
+        "correct": 4,
+        "incorrect": 0,
+        "insufficient_context": 0,
+        "unlabeled": 0,
+        "coverage": 1.0,
+        "contentAccuracy": 1.0
+      },
+      "knownDefectRecall": {
+        "inventoryId": "458e5c48b90c754ccf99fb5f5e3d80c64b7d4769f5d436b768c9806c982753e2",
+        "inspectedCases": 8,
+        "totalCases": 8,
+        "knownDefects": 4,
+        "found": 4,
+        "missed": [],
+        "semanticRecall": 1.0
+      },
+      "visibleBySection": {
+        "△": 3,
+        "√": 1
+      },
+      "visibleBySource": {
+        "deterministic": 4
+      }
+    },
+    "diagnostic": {
+      "cases": 8,
+      "strictHits": 2,
+      "knownDefects": 4,
+      "rejected": 6,
+      "affectedFixedControls": 0,
+      "fixedControls": 4,
+      "content": {
+        "correct": 3,
+        "incorrect": 0,
+        "insufficient_context": 0,
+        "unlabeled": 0,
+        "coverage": 1.0,
+        "contentAccuracy": 1.0
+      },
+      "knownDefectRecall": {
+        "inventoryId": "ad2229f6aee009d03cf8074bc3d5eefc7beaee425fbf2719bbf0fe36998e8324",
+        "inspectedCases": 8,
+        "totalCases": 8,
+        "knownDefects": 4,
+        "found": 3,
+        "missed": [
+          "diagnostic-lang-6"
+        ],
+        "semanticRecall": 0.75
+      },
+      "visibleBySection": {
+        "√": 2,
+        "△": 1
+      },
+      "visibleBySource": {
+        "deterministic": 3
+      }
+    },
+    "all": {
+      "cases": 16,
+      "strictHits": 3,
+      "knownDefects": 8,
+      "rejected": 12,
+      "affectedFixedControls": 0,
+      "fixedControls": 8,
+      "content": {
+        "correct": 7,
+        "incorrect": 0,
+        "insufficient_context": 0,
+        "unlabeled": 0,
+        "coverage": 1.0,
+        "contentAccuracy": 1.0
+      },
+      "knownDefectRecall": {
+        "inventoryId": "0f43f4f5b90aedef4816f3004c3bc79f840993b78283fe4b4e69797d3f552ebd",
+        "inspectedCases": 16,
+        "totalCases": 16,
+        "knownDefects": 8,
+        "found": 7,
+        "missed": [
+          "diagnostic-lang-6"
+        ],
+        "semanticRecall": 0.875
+      },
+      "visibleBySection": {
+        "√": 3,
+        "△": 4
+      },
+      "visibleBySource": {
+        "deterministic": 7
+      }
+    }
+  }
+}

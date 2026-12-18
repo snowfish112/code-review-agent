@@ -1,0 +1,36 @@
+diff --git a/src/main/java/OrderService.java b/src/main/java/OrderService.java
+index bbbbbbb..ccccccc 100644
+--- a/src/main/java/OrderService.java
++++ b/src/main/java/OrderService.java
+@@ -1,4 +1,30 @@
+ import java.sql.Connection;
+ import java.sql.ResultSet;
+ import java.sql.Statement;
+ import java.util.ArrayList;
+ import java.util.List;
+ import java.util.regex.Pattern;
++
++    void printTop(List<String> orders) {
++        System.out.println(orders.get(0));
++    }
++
++    double average(int total, int count) {
++        return total / count;
++    }
++
++    ResultSet findByUser(Connection conn, String user) {
++        Statement st = conn.createStatement();
++        return st.executeQuery("SELECT * FROM t_order WHERE user = '" + user + "'");
++    }
++
++    List<String> matchTags(List<String> logs, String tag) {
++        List<String> hits = new ArrayList<>();
++        for (String line : logs) {
++            if (Pattern.compile(tag).matcher(line).find()) hits.add(line);
++        }
++        return hits;
++    }
++
++    boolean canShip(int status) {
++        return status == 3;
++    }

@@ -1,0 +1,197 @@
+diff --git a/src/main/java/com/orderhub/repository/JdbcOrderRepository.java b/src/main/java/com/orderhub/repository/JdbcOrderRepository.java
+index 6b47deb..79dc671 100644
+--- a/src/main/java/com/orderhub/repository/JdbcOrderRepository.java
++++ b/src/main/java/com/orderhub/repository/JdbcOrderRepository.java
+@@ -31,4 +31,32 @@ public class JdbcOrderRepository implements OrderRepository {
+     public void save(Order order) {
+         cache.put(order.getId(), order);
+     }
++
++    // 按客户名模糊查询：本期新加，给运营后台用
++    public List<Order> searchByCustomer(String keyword) throws SQLException {
++        Connection conn = DriverManager.getConnection(URL, USER, PASS);
++        Statement st = conn.createStatement();
++        String sql = "SELECT id, customer, amount FROM orders WHERE customer LIKE '%" + keyword + "%'";
++        ResultSet rs = st.executeQuery(sql);
++        List<Order> out = new ArrayList<>();
++        while (rs.next()) {
++            out.add(new Order(rs.getString("id"), rs.getString("customer"), rs.getBigDecimal("amount")));
++        }
++        return out;
++    }
++
++    // 导出当前缓存为对账快照
++    public void exportSnapshot(Path target) throws IOException {
++        BufferedWriter writer = new BufferedWriter(new FileWriter(target.toFile()));
++        for (Order order : cache.values()) {
++            writer.write(order.getId() + "," + order.getCustomer());
++            writer.newLine();
++        }
++    }
++
++    public void writeReceipt(Path target, String text) throws IOException {
++        try (BufferedWriter writer = new BufferedWriter(new FileWriter(target.toFile()))) {
++            writer.write(text);
++        }
++    }
+ }
+diff --git a/src/main/java/com/orderhub/service/InventoryService.java b/src/main/java/com/orderhub/service/InventoryService.java
+index 0973af9..1426c3d 100644
+--- a/src/main/java/com/orderhub/service/InventoryService.java
++++ b/src/main/java/com/orderhub/service/InventoryService.java
+@@ -2,6 +2,7 @@ package com.orderhub.service;
+ 
+ import java.util.HashMap;
+ import java.util.Map;
++import java.util.concurrent.CompletableFuture;
+ 
+ public class InventoryService {
+     private final Map<String, Integer> stock = new HashMap<>();
+@@ -13,4 +14,19 @@ public class InventoryService {
+     public int available(String sku) {
+         return stock.getOrDefault(sku, 0);
+     }
++
++    // 预占库存：异步落库以免阻塞下单链路
++    public boolean reserve(String sku, int qty) {
++        Integer left = stock.get(sku);
++        if (left == null || left < qty) return false;
++        CompletableFuture.runAsync(() -> stock.put(sku, left - qty));
++        return true;
++    }
++
++    public synchronized boolean reserveSafely(String sku, int qty) {
++        Integer left = stock.get(sku);
++        if (left == null || left < qty) return false;
++        stock.put(sku, left - qty);
++        return true;
++    }
+ }
+diff --git a/src/main/java/com/orderhub/service/OrderService.java b/src/main/java/com/orderhub/service/OrderService.java
+index a8742e9..05113da 100644
+--- a/src/main/java/com/orderhub/service/OrderService.java
++++ b/src/main/java/com/orderhub/service/OrderService.java
+@@ -16,4 +16,23 @@ public class OrderService {
+     public Order find(String id) {
+         return repository.findById(id);
+     }
++
++    public BigDecimal totalOf(List<Order> orders) {
++        BigDecimal sum = BigDecimal.ZERO;
++        for (Order o : orders) {
++            sum = sum.add(o.getAmount());
++        }
++        return sum;
++    }
++
++    public String stateLabel(int code) {
++        if (code == 3) return "已发货";
++        if (code == 7) return "已退款";
++        return "处理中";
++    }
++
++    public List<Order> recent(List<Order> orders, int limit) {
++        if (orders == null || orders.isEmpty()) return List.of();
++        return orders.subList(0, Math.min(limit, orders.size()));
++    }
+ }
+diff --git a/src/main/java/com/orderhub/service/PricingService.java b/src/main/java/com/orderhub/service/PricingService.java
+index 89ceb73..55578a6 100644
+--- a/src/main/java/com/orderhub/service/PricingService.java
++++ b/src/main/java/com/orderhub/service/PricingService.java
+@@ -9,4 +9,23 @@ public class PricingService {
+     public BigDecimal withVat(BigDecimal amount) {
+         return amount.multiply(BigDecimal.ONE.add(VAT));
+     }
++
++    // 按费率计算手续费，base 单位是分
++    public long computeFee(long base, int rate, int extra) {
++        long scaled = base / 1000 * rate;
++        return scaled + extra;
++    }
++
++    public int averageUnitPrice(int total, int qty) {
++        return total / qty;
++    }
++
++    public BigDecimal firstTier(List<BigDecimal> tiers) {
++        return tiers.get(0);
++    }
++
++    public BigDecimal safeFirstTier(List<BigDecimal> tiers) {
++        if (tiers == null || tiers.isEmpty()) return BigDecimal.ZERO;
++        return tiers.get(0);
++    }
+ }
+diff --git a/src/main/java/com/orderhub/util/RuleLoader.java b/src/main/java/com/orderhub/util/RuleLoader.java
+index e0ca452..da1f94f 100644
+--- a/src/main/java/com/orderhub/util/RuleLoader.java
++++ b/src/main/java/com/orderhub/util/RuleLoader.java
+@@ -14,4 +14,21 @@ public class RuleLoader {
+     public boolean exists(String ruleId) {
+         return Files.exists(Path.of(configDir, ruleId + ".json"));
+     }
++
++    public String loadRule(String ruleId) {
++        try {
++            return Files.readString(Path.of(configDir, ruleId + ".json"));
++        } catch (IOException e) {
++        }
++        return "";
++    }
++
++    public String loadRuleSafely(String ruleId) {
++        try {
++            return Files.readString(Path.of(configDir, ruleId + ".json"));
++        } catch (IOException e) {
++            System.err.println("rule load failed: " + e.getMessage());
++            return "";
++        }
++    }
+ }
+diff --git a/src/main/java/com/orderhub/util/TagMatcher.java b/src/main/java/com/orderhub/util/TagMatcher.java
+index a8e258b..ffcdff7 100644
+--- a/src/main/java/com/orderhub/util/TagMatcher.java
++++ b/src/main/java/com/orderhub/util/TagMatcher.java
+@@ -8,4 +8,23 @@ public class TagMatcher {
+     public boolean matches(String tag, String regex) {
+         return Pattern.compile(regex).matcher(tag).matches();
+     }
++
++    public List<String> filterTag(List<String> tags, String regex) {
++        List<String> hit = new ArrayList<>();
++        for (String tag : tags) {
++            if (Pattern.compile(regex).matcher(tag).matches()) {
++                hit.add(tag);
++            }
++        }
++        return hit;
++    }
++
++    public List<String> filterTagFast(List<String> tags, String regex) {
++        Pattern p = Pattern.compile(regex);
++        List<String> hit = new ArrayList<>();
++        for (String tag : tags) {
++            if (p.matcher(tag).matches()) hit.add(tag);
++        }
++        return hit;
++    }
+ }
+diff --git a/src/main/java/com/orderhub/web/OrderController.java b/src/main/java/com/orderhub/web/OrderController.java
+index 87c24bf..387c07e 100644
+--- a/src/main/java/com/orderhub/web/OrderController.java
++++ b/src/main/java/com/orderhub/web/OrderController.java
+@@ -16,4 +16,13 @@ public class OrderController {
+         Order order = service.find(id);
+         return Map.of("id", order.getId());
+     }
++
++    public String authHeader() {
++        String token = "sk-live-8f2b19c0d";
++        return "Bearer " + token;
++    }
++
++    public String health() {
++        return "OK";
++    }
+ }

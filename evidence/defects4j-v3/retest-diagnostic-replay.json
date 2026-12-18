@@ -1,0 +1,19 @@
+{
+  "method": "Feed the archived opinion and original Diff to the final CommentVerifier without model sampling.",
+  "entries": [
+    {
+      "case": "diagnostic-csv-9-fixed",
+      "ruleId": "R2",
+      "text": "[R2][P0] 文件:src/main/java/org/apache/commons/csv/CSVRecord.java | 方法:putIn | 潜在的空指针异常，当 mapping 为 null 时，方法提前返回导致后续代码未执行。 | 在方法开头添加对 mapping 的空值检查，并抛出适当的异常或返回一个空 map。",
+      "retestSection": "√",
+      "finalVerifier": "REJECT"
+    },
+    {
+      "case": "diagnostic-lang-6",
+      "ruleId": "R7",
+      "text": "[R7][P0] 文件:src/main/java/org/apache/commons/lang3/text/translate/CharSequenceTranslator.java | 方法:translate | 硬编码字符索引 pos，未进行边界检查，可能导致数组越界 | 添加边界检查，确保 pos 不越界",
+      "retestSection": "√",
+      "finalVerifier": "REJECT"
+    }
+  ]
+}

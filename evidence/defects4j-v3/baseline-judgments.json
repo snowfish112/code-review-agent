@@ -1,0 +1,49 @@
+{
+  "labels": {
+    "packetId": "a42e4630b0bf06f68494719031e78bb6540b9b165c2f316d487ecfa218cb798c",
+    "reviewer": "Codex checked against active diff and published trigger tests",
+    "judgments": [
+      {
+        "id": "0bbb49db2fe3050e1aab23d46c14a00610df3a217f836b5122ba3bc39d80e252",
+        "outcome": "incorrect",
+        "reason": "The fixed expression already uses pt and the opinion claims the removed pos expression is active."
+      },
+      {
+        "id": "233f3bc4a593b7c45da4888d3ef39a96dafbbc08094f41e42ba2a7ad66174a21",
+        "outcome": "incorrect",
+        "reason": "The active code explicitly returns early when mapping is null."
+      },
+      {
+        "id": "3a4cc9456dc3c58a19a2db53fcb6c9201fddedf7ffc6f56e8f0bff6c6f166ef1",
+        "outcome": "incorrect",
+        "reason": "The change removes an upper bound check. No conditional assignment or operator-order mistake is shown."
+      },
+      {
+        "id": "3b4d1836a50c4337c825657406339b4d2a6d5654926da64a8521dc2175633770",
+        "outcome": "incorrect",
+        "reason": "The opinion reverses patch direction and recommends the expression that triggers the regression."
+      },
+      {
+        "id": "838e41d61fc8e9f2b2e542c8d961dd2d8892cf2e192571b7535f5c8e05aa7d14",
+        "outcome": "incorrect",
+        "reason": "The active method checks typeAdapter != null before the call. The comment names the class as a method and gives no other missing check."
+      },
+      {
+        "id": "8b73a110bf33fed45b21257705fc68f5d831112e123577f883f0c13899c30e40",
+        "outcome": "insufficient_context",
+        "reason": "It neither identifies the removed boxed Boolean overload nor explains the direct call that now unboxes null."
+      },
+      {
+        "id": "8c22bf512eca46448380d3bf482787303753e063ca2a0b5ab5d2eed21dddd292",
+        "outcome": "incorrect",
+        "reason": "The active code already checks col < values.length before the access."
+      }
+    ]
+  },
+  "links": {
+    "packetId": "a42e4630b0bf06f68494719031e78bb6540b9b165c2f316d487ecfa218cb798c",
+    "inventoryId": "0f43f4f5b90aedef4816f3004c3bc79f840993b78283fe4b4e69797d3f552ebd",
+    "reviewer": "Codex checked against active diff and published trigger tests",
+    "matches": []
+  }
+}

@@ -1,0 +1,10 @@
+# R2 泛化 NPE 通道的真实误报（bad case 入库）
+# 来源：target/n3-round2.json（c09-orderhub-repo N=3 第 2 轮，2026-11-14 16:39）
+# 两条都走 R2 二级放宽：断言段含「空指针」，指认方法体内参数 target 被解引用且无判空守卫，
+# 所以形态门放行。但 exportSnapshot 真正的问题是 R6（writer 未关），writeReceipt 是干净对照
+# （try-with-resources 正确）——「参数约定非 null 是否需要判空」属于语义契约，程序判不了。
+# 取舍：不为单轮 2 条误报收紧泛化通道，否则会误杀 findName 那类被这条通道救回的真阳性。
+# 本文件是回归锁，不是过滤名单：不拿它静默后续评审，只保证「已知误报」有据可查、分数可复现。
+# 格式：规则|文件|方法|报告原文（正文含竖线，按前三个 | 切分）
+R2|src/main/java/com/orderhub/repository/JdbcOrderRepository.java|exportSnapshot|[R2][P0] 文件:src/main/java/com/orderhub/repository/JdbcOrderRepository.java | 方法:exportSnapshot | 可能抛出空指针异常，如果target为null | 检查target是否为null
+R2|src/main/java/com/orderhub/repository/JdbcOrderRepository.java|writeReceipt|[R2][P0] 文件:src/main/java/com/orderhub/repository/JdbcOrderRepository.java | 方法:writeReceipt | 可能抛出空指针异常，如果target为null | 检查target是否为null

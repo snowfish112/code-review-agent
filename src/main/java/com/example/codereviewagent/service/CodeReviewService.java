@@ -167,6 +167,10 @@ public class CodeReviewService {
     }
 
     public ReviewReport review(String diffText) {
+        return review(diffText, null);
+    }
+
+    public ReviewReport review(String diffText, BusinessEvidence evidence) {
         if (diffText == null || diffText.isBlank()) {
             return new ReviewReport("diff 为空，无可评审内容。");
         }
@@ -176,10 +180,14 @@ public class CodeReviewService {
             return new ReviewReport(allIgnoredReport(filtered.ignoredFiles()));
         }
         setProgress("解析 diff", 5);
-        return runPipeline(fitDiff(filtered.text(), MAX_FILES), null, filtered);
+        return runPipeline(fitDiff(filtered.text(), MAX_FILES), null, filtered, evidence);
     }
 
     public ReviewReport reviewFromRepo(String repoPath) throws IOException {
+        return reviewFromRepo(repoPath, null);
+    }
+
+    public ReviewReport reviewFromRepo(String repoPath, BusinessEvidence evidence) throws IOException {
         beginProgress("解析 diff");
         String diff = diffParser.getUncommittedDiff(repoPath);
         if (diff == null || diff.isBlank()) {
@@ -191,7 +199,7 @@ public class CodeReviewService {
             return new ReviewReport(allIgnoredReport(filtered.ignoredFiles()));
         }
         setProgress("解析 diff", 8);
-        return runPipeline(fitDiff(filtered.text(), MAX_FILES), repoPath, filtered);
+        return runPipeline(fitDiff(filtered.text(), MAX_FILES), repoPath, filtered, evidence);
     }
 
     /** 全部文件命中忽略规则：与"无变更"区分开，必须让用户知道忽略了什么。 */
@@ -201,7 +209,8 @@ public class CodeReviewService {
     }
 
     /** 流水线：忽略过滤 → 生成 → 逐条校验 → 分区呈现 → 沉淀。 */
-    private ReviewReport runPipeline(DiffBudget.FittedDiff fitted, String repoPath, DiffIgnoreFilter.Result filtered) {
+    private ReviewReport runPipeline(DiffBudget.FittedDiff fitted, String repoPath, DiffIgnoreFilter.Result filtered,
+                                     BusinessEvidence evidence) {
         // 本轮模型调用账本：只在当前评审线程内累加，报告生成时封存。
         // 纯可观测性，generateComments 之外的判定路径一行都不读它。
         UsageTrace.Collector usage = new UsageTrace.Collector();
@@ -432,6 +441,18 @@ public class CodeReviewService {
         }
 
         checkCancelled();   // 取消后不落沉淀、不产出报告——半份报告比没有报告更容易误导
+        if (evidence != null) {
+            setProgress("核对业务实测", 96);
+            String decision;
+            try {
+                decision = evidence.evaluate(chatClient, usage);
+            } catch (RuntimeException failure) {
+                log.warn("业务实测对照失败: {}", failure.getClass().getSimpleName());
+                decision = "INVALID";
+            }
+            checkCancelled();
+            supplementNote += (supplementNote.isEmpty() ? "" : "\n") + BusinessEvidence.note(decision);
+        }
         setProgress("生成报告", 97);
         UsageTrace trace = usage.snapshot();
         String reportText = reportAssembler.buildReport(comments, items, fitted.text(), fitted.userWarning(),

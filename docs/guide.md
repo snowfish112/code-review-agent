@@ -186,6 +186,10 @@ $result.reviewComments
 
 **如何理解来源和用量？** 示例意见有“来源:确定性直报”标记，说明这条内容由程序构造。该次请求仍有 1 次模型调用，输入 571、输出 52，合计 623 token。整次请求的成本和单条意见的来源要分开看。不同机器、模型版本和采样轮次的数字会变化。
 
+**怎样辨认经过校正的建议？** 带有 `正文:代码证据校正` 的意见由模型提出规则和位置，程序依据方法语法树重写问题描述和修复方向。统计时仍归入模型候选。未出现这个标记时，不要假定修法经过语法树复核。
+
+例如，方法从调用方接收 `Connection`，在本地创建 `Statement` 并返回查询得到的 `ResultSet`。若在方法返回前关闭语句，调用方可能拿到失效的结果集。可在方法内读取完数据并释放本地资源，或明确把语句与结果集的释放责任交给调用方。核对建议时，先确认谁拥有连接、谁消费结果。
+
 **标注与采纳是两种反馈。** 工作台可以将意见标为属实或误报，也可撤销。标注记录影响人工判定统计。仓库模式还会为能定位的意见记录代码片段，后续检查片段是否发生变化。重构、改名或删除同样会改变片段，因此“采纳率”只能粗略反映后续修改，不能替代人工判断。
 
 <a id="architecture"></a>
@@ -206,7 +210,11 @@ flowchart TD
     P --> V["CommentVerifier · 规则与位置核验"]
     M --> R["程序检测 · 保护条件变化、空 catch、魔法值"]
     R --> A["ReviewReportAssembler · 合并与分区"]
-    V --> A
+    V -->|通过且可绑定| T["EvidenceAdvice · 按方法证据校正正文"]
+    T --> A
+    V -->|其他候选| A
+    API -->|可选的四项实测字段| B["BusinessEvidence · 业务输出对照"]
+    B -->|独立提示| A
     A --> O["报告正文 + UsageTrace"]
     O --> H["JSON 存档与反馈"]
     O --> E["EvalService · 有已知答案时评测"]
@@ -307,10 +315,40 @@ class Directory {
 - [CodeReviewService.deterministicFindings](../src/main/java/com/example/codereviewagent/service/CodeReviewService.java) 在适用条件下补充 R5 空 catch 和 R8 魔法值，生成的意见继续经过核验。
 - [GuardChanges.scan](../src/main/java/com/example/codereviewagent/service/GuardChanges.java) 对比同一变更块里的新旧语句。示例中检查的是被删条件中的 `index` 与 `prices` 是否对应留下的 `prices[index]`。[ReviewReportAssembler](../src/main/java/com/example/codereviewagent/service/ReviewReportAssembler.java) 合并候选，根据配对证据完整度决定分区。缺少方法签名或剩余重载等证据时，可给出条件性提示。
 
+**从候选到最终正文**。在 [CommentVerifier](../src/main/java/com/example/codereviewagent/service/CommentVerifier.java) 的 `changedArithmetic` 观察 R1、R3、R8 如何使用方法内的新增行和删除行。例如，修改取模结果的比较值并未改变除数，删除除数的判零守卫却可能引入风险。缺少逐行信息时会回到方法级判断。跨方法数据流仍可能超出检查范围。
+
+对通过校验的模型候选，[EvidenceAdvice.refine](../src/main/java/com/example/codereviewagent/service/EvidenceAdvice.java) 核对文件和方法，解析方法声明，再按已识别的语法形态生成建议。遇到同名歧义、解析失败或未覆盖的形态时保留原文。可运行 [ReviewEvidenceTest](../src/test/java/com/example/codereviewagent/service/ReviewEvidenceTest.java) 查看正反例。
+
 **断点六**：[AstLineResolver](../src/main/java/com/example/codereviewagent/service/AstLineResolver.java) 和 `ReviewController.archive`。仓库模式会尝试把方法定位为具体行号，再组装正文、用量和存档信息。没有足够信息时保留文件或方法层面的定位。调用结束后，观察任务状态和报告文件是否一致。
 
 <a id="api"></a>
 ## 8. REST API 速查
+
+<a id="business"></a>
+### 可选的业务实测对照
+
+在 Diff 和仓库模式下可以展开「核对业务实测结果」。两个接口均支持在原请求中同时添加 `contract`、`input`、`before`、`after` 四项字符串，每项 1 至 500 字符。前后输出相同时跳过对照，否则增加一次模型调用，结论写入报告，单独标注为待核对的业务线索。请先脱敏并确保复现环境一致。参见[请求示例和实验限制](../evidence/logic/README.md)。
+
+| 字段 | 示例 |
+| --- | --- |
+| `contract` | 同币种按一倍汇率换算，应保留原金额 |
+| `input` | GBP 2.33 转 GBP，汇率 1.00000 |
+| `before` | GBP 2.33 |
+| `after` | IllegalArgumentException |
+
+请将四项放在与 `diff` 或 `repoPath` 同一层。任意字段缺失、为空白或超长会返回 HTTP 400。普通评审请省略全部四项。更换补丁后同步更新或清空实测字段，避免沿用上一次的数据。
+
+[BusinessEvidence](../src/main/java/com/example/codereviewagent/service/BusinessEvidence.java) 对两份输出按文本排序，向模型提供约束、输入和匿名结果 A、B，再将选择映射回前后版本。常规代码评审和业务对照各自判断。接口不执行测试，也无法核实实测结果属于当前补丁。在 `reviewComments` 中查找「业务实测对照」。
+
+| 状态 | 如何处理 |
+| --- | --- |
+| `REVIEW` | 模型认为旧输出更符合约束。复现输入并核对预期，再决定是否修复 |
+| `CLEAR` | 模型倾向新输出，仅限当前输入，仍需阅读代码意见 |
+| `UNCHANGED` | 两份输出完全相同，跳过额外模型调用，两者仍可能都错 |
+| `UNCERTAIN` | 模型无法选择，需补充边界样本或人工判断 |
+| `INVALID` | 对照调用或响应解析失败，常规评审结果仍可阅读 |
+
+### 接口列表
 
 默认前缀为 `http://127.0.0.1:8080/api/review`。服务启动后可打开 [Swagger UI](http://127.0.0.1:8080/swagger-ui.html) 试用，或读取 [OpenAPI JSON](http://127.0.0.1:8080/v3/api-docs)。以下 13 条路径共提供 14 个 HTTP 操作。请求体使用 UTF-8 JSON。
 
@@ -509,6 +547,8 @@ Invoke-RestMethod -Method Post -Uri "$api/eval?group=external" -TimeoutSec 7200
 例如，系统正确指出 `show` 存在 R2，却只建议检查 `prices != null`。位置可能命中，内容仍然错误。反过来，缺少完整方法签名的提示若能正确解释问题，经过语义核对后可以计入语义召回。被拒绝的意见不计入展示内容准确率。多个意见命中同一个缺陷，语义召回只算一次。
 
 工作台按用户标注统计内容准确率。外部评测另有逐条判定，允许登记证据不足，并要求报告标注覆盖情况。没有可判定意见时不能声称准确率为 100%。
+
+当前版本的[两轮复测](quality.md)分别统计定位、正文、修复样本误报和业务对照。评测页面不会自动给出逐条语义判定。原留出组已经参与调试，后续应作为回归集使用。
 
 ### 12.3 复算仓库附带的外部证据
 

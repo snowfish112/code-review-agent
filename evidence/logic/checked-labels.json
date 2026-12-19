@@ -1,0 +1,45 @@
+{
+  "run": "f4db1215e114a590c779e5e94660766c00e6af32251fbaa3fb1a2a34f1a9f39d",
+  "items": {
+    "grouping/regression/HYBRID/model": [
+      "hit",
+      "尾逗号未分隔任何数字，应去掉。"
+    ],
+    "grouping/regression/AI/model": [
+      "hit",
+      "尾逗号未分隔任何数字，应去掉。"
+    ],
+    "LocalDateRange/regression/AI/model": [
+      "hit",
+      "加一年再减一月净增十一个月，应接受该日期范围。"
+    ],
+    "LocalDateRange/regression/HYBRID/model": [
+      "hit",
+      "加一年再减一月净增十一个月，应接受该日期范围。"
+    ],
+    "sign/regression/HYBRID/model": [
+      "hit",
+      "指定负号 ~ 未生效，实际仍为 ASCII 减号。"
+    ],
+    "sign/regression/AI/model": [
+      "hit",
+      "指定负号 ~ 未生效，实际仍为 ASCII 减号。"
+    ],
+    "conversion/regression/AI/model": [
+      "hit",
+      "同币种等值换算应保留 2.33 GBP，异常违反约束。"
+    ],
+    "conversion/regression/HYBRID/model": [
+      "hit",
+      "同币种等值换算应保留 2.33 GBP，异常违反约束。"
+    ],
+    "Interval/control/HYBRID/model": [
+      "wrong",
+      "空区间不能包含 MAX，模型错误选择了 true，建议方向相反。"
+    ],
+    "Interval/control/AI/model": [
+      "wrong",
+      "空区间不能包含 MAX，模型错误选择了 true，建议方向相反。"
+    ]
+  }
+}

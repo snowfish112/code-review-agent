@@ -329,6 +329,14 @@
               「浏览…」弹的是系统对话框；浏览器拿不到绝对路径，所以选完由本机服务按文件夹名与结构反查，
               唯一命中就直接填，找不到会打开目录窗口让你挑，也可以直接把路径粘到上面的输入框。</p>
           </div>
+          <details style="margin-top:12px">
+            <summary>可选 · 核对业务实测结果</summary>
+            <p>仅填写脱敏数据。系统不会执行代码，单个输入的对照结论需人工确认。</p>
+            <label>业务约束 <input id="contract" maxlength="500"></label>
+            <label>测试输入 <input id="input" maxlength="500"></label>
+            <label>修改前输出 <input id="before" maxlength="500"></label>
+            <label>修改后输出 <input id="after" maxlength="500"></label>
+          </details>
           <div class="row" style="margin-top:14px">
             <button class="btn pri" id="btnReview">开始评审</button>
             <button class="btn" id="btnEval">跑一次埋雷评测</button>
@@ -795,6 +803,7 @@ $('sampleSel').onchange = e => {
   if(v && SAMPLES[v]) $('diffInput').value = SAMPLES[v];
 };
 $('btnClear').onclick = () => {
+  ['contract','input','before','after'].forEach(k => $(k).value = '');
   $('diffInput').value = ''; $('repoInput').value = '';
   $('resultBody').innerHTML = '<div class="empty">等待评审结果</div>';
   $('resultSub').textContent = '尚未运行。左侧粘贴 diff 或填入仓库路径后点「开始评审」。';
@@ -1070,8 +1079,10 @@ $('btnReview').onclick = async () => {
   reviewAbort = new AbortController();
   progStart();
   try{
+    const probe = Object.fromEntries(['contract','input','before','after'].map(k => [k,$(k).value]));
+    const evidence = Object.values(probe).some(Boolean) ? probe : {};
     const data = await callApi(currentMode === 'repo' ? '/api/review/repo' : '/api/review/diff',
-                               currentMode === 'repo' ? {repoPath:repo} : {diff},
+                               currentMode === 'repo' ? {repoPath:repo,...evidence} : {diff,...evidence},
                                reviewAbort.signal);
     setStatus('ok','服务在线');
     const secs = ((Date.now()-t0)/1000).toFixed(1);

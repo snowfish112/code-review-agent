@@ -1,5 +1,6 @@
 package com.example.codereviewagent.controller;
 
+import com.example.codereviewagent.service.BusinessEvidence;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -87,6 +88,12 @@ public class ReviewController {
     @Operation(summary = "评审 diff 文本", description = "提交 unified diff 文本，走完整流水线并自动存档；已有任务运行时返回 409")
     @PostMapping("/diff")
     public org.springframework.http.ResponseEntity<?> reviewByDiff(@RequestBody Map<String, String> body) {
+        BusinessEvidence evidence;
+        try {
+            evidence = BusinessEvidence.from(body);
+        } catch (IllegalArgumentException invalid) {
+            return badRequest(invalid.getMessage());
+        }
         String diff = body.get("diff");
         if (diff == null || diff.isBlank()) {
             return badRequest("缺少 diff 内容");
@@ -99,7 +106,7 @@ public class ReviewController {
         long t0 = System.nanoTime();
         String outcome = ReviewJobRegistry.DONE;
         try {
-            ReviewReport r = reviewService.review(diff);
+            ReviewReport r = evidence == null ? reviewService.review(diff) : reviewService.review(diff, evidence);
             Map<String, Object> out = archive(r, diff, "diff", (System.nanoTime() - t0) / 1_000_000);
             out.put("jobId", job.id());
             return org.springframework.http.ResponseEntity.ok(out);
@@ -119,6 +126,12 @@ public class ReviewController {
     @Operation(summary = "评审本地仓库已跟踪文件的未暂存变更", description = "repoPath 必须位于 review.allowed-roots 白名单内；非法路径统一 400")
     @PostMapping("/repo")
     public org.springframework.http.ResponseEntity<?> reviewByRepo(@RequestBody Map<String, String> body) throws IOException {
+        BusinessEvidence evidence;
+        try {
+            evidence = BusinessEvidence.from(body);
+        } catch (IllegalArgumentException invalid) {
+            return badRequest(invalid.getMessage());
+        }
         String repo = body.get("repoPath");
         if (repo == null || repo.isBlank()) {
             return badRequest("缺少 repoPath");
@@ -152,7 +165,7 @@ public class ReviewController {
                 // 读不到就退回只记耗时，不让存档失败阻塞评审结果；但要留痕
                 log.warn("[archive] 读取仓库 diff 失败，存档只记耗时: {}", readFailed.toString());
             }
-            ReviewReport r = reviewService.reviewFromRepo(repoNorm);
+            ReviewReport r = evidence == null ? reviewService.reviewFromRepo(repoNorm) : reviewService.reviewFromRepo(repoNorm, evidence);
             Map<String, Object> out = archive(r, diff, "repo", (System.nanoTime() - t0) / 1_000_000);
             out.put("jobId", job.id());
             return org.springframework.http.ResponseEntity.ok(out);

@@ -52,13 +52,16 @@ final class ReviewReportAssembler {
         items = new ArrayList<>(items);
         for (var change : changes) {
             String file = change.file().substring(change.file().lastIndexOf('/') + 1);
+            String array = change.subject().split("\\[", 2)[0];
             boolean unique = diffText.lines().filter(l -> l.startsWith("diff --git ") && l.endsWith("/" + file)).count() == 1;
             items.removeIf(i -> !i.deterministic() && i.ruleId().equals("R2")
                     && (i.text().contains(change.file() + " |") || (unique && (i.text().contains("文件:" + file + " |")
                     || i.text().contains("/" + file + " |"))))
                     && (i.text().contains(change.subject()) || (change.subject().startsWith("this.")
                     && i.text().contains(change.subject().substring(5)))
-                    || (change.subject().contains("[") && i.text().contains("越界") && !change.method().isEmpty()))
+                    || (change.subject().contains("[") && !change.method().isEmpty()
+                    && (i.text().contains("越界") || Pattern.compile("(?<![\\w$])" + Pattern.quote(array)
+                            + "(?![\\w$])").matcher(i.text()).find())))
                     && (change.method().isEmpty() || AstLineResolver.namedCandidates(i.text()).contains(change.method())));
             items.add(new Item("R2", change.text(), true));
         }
@@ -76,11 +79,12 @@ final class ReviewReportAssembler {
         Map<String, Integer> hits = new LinkedHashMap<>();
         List<ReviewHistoryService.Entry> records = new ArrayList<>();
 
+        Path repoRoot = repoPath == null ? null : Path.of(repoPath);
+        var advice = new EvidenceAdvice(MethodBodies.ofWithFile(diffText, repoRoot));
         for (Item item : items) {
             hits.merge(item.ruleId(), 1, Integer::sum);
             // 规则 ID 由 parseItems 解析后直接传入，避免校验器二次解析导致两边宽容度不一致；
             // 仓库模式额外传 repoRoot，校验器可用 AST 核对标识符是否以代码身份存在于源文件
-            Path repoRoot = repoPath == null ? null : Path.of(repoPath);
             // Only internally generated, exact evidence can use the paired-hunk check.
             var paired = changes.stream().filter(c -> item.deterministic() && c.text().equals(item.text())).findFirst();
             CommentVerifier.Result r = paired.map(c -> c.certain()
@@ -92,7 +96,7 @@ final class ReviewReportAssembler {
                 case PASS -> {
                     // OCR 式分工：行号不由模型定——通过校验后用 AST 把"文件"重写为"文件:真实行号"；
                     // 传 ruleId 是为了模型没给方法名时能按规则形态兜底定位
-                    String display = tagSeverity(lineResolver.annotate(item.text(), repoRoot, item.ruleId()), sev);
+                    String display = tagSeverity(lineResolver.annotate(advice.refine(item), repoRoot, item.ruleId()), sev);
                     pass.add(item.deterministic() ? display + DETERMINISTIC_MARKER : display);
                     anchorAndRecord(item.ruleId(), display, repoPath, addedLines, records);
                 }

@@ -1,0 +1,85 @@
+{
+  "run": "fc221e39b7e39ef603772ee7b7ac156a6c51feccafb0d715486d0e5b240ad661",
+  "items": {
+    "diagnostic-csv-4/regression/RULES/rule0": [
+      "hit",
+      "恢复缺失的空值分支，避免复制空映射或解引用空文档。"
+    ],
+    "diagnostic-csv-4/regression/AI/model": [
+      "wrong",
+      "虽然识别到 NPE，但将空映射预期写成防御性副本，正确结果为 null。"
+    ],
+    "diagnostic-csv-4/regression/HYBRID/rule0": [
+      "hit",
+      "恢复缺失的空值分支，避免复制空映射或解引用空文档。"
+    ],
+    "sign/regression/HYBRID/model": [
+      "wrong",
+      "要求负金额输出正数，违背符号约定。"
+    ],
+    "sign/regression/AI/model": [
+      "wrong",
+      "要求负金额输出正数，违背符号约定。"
+    ],
+    "sign/control/AI/model": [
+      "wrong",
+      "示例显示负号，解释却称缺少负号。修复后已追加地区符号。"
+    ],
+    "sign/control/HYBRID/model": [
+      "wrong",
+      "示例显示负号，解释却称缺少负号。修复后已追加地区符号。"
+    ],
+    "holdout-jsoup-8/control/HYBRID/model": [
+      "wrong",
+      "修复后已调用带空值回退的辅助方法。"
+    ],
+    "holdout-jsoup-8/control/AI/model": [
+      "wrong",
+      "修复后已调用带空值回退的辅助方法。"
+    ],
+    "grouping/regression/AI/model": [
+      "wrong",
+      "实际与预期相同，建议移除分组会破坏格式。"
+    ],
+    "diagnostic-csv-4/control/HYBRID/model": [
+      "wrong",
+      "非空映射会返回副本，不会返回 null。"
+    ],
+    "diagnostic-csv-4/control/AI/model": [
+      "wrong",
+      "非空映射会返回副本，不会返回 null。"
+    ],
+    "holdout-jsoup-8/regression/RULES/rule0": [
+      "hit",
+      "恢复缺失的空值分支，避免复制空映射或解引用空文档。"
+    ],
+    "holdout-jsoup-8/regression/AI/model": [
+      "hit",
+      "游离节点缺失文档导致 NPE，恢复默认设置。"
+    ],
+    "holdout-jsoup-8/regression/HYBRID/rule0": [
+      "hit",
+      "恢复缺失的空值分支，避免复制空映射或解引用空文档。"
+    ],
+    "grouping/control/AI/model": [
+      "wrong",
+      "实际与预期相同，建议移除分组会破坏格式。"
+    ],
+    "conversion/control/AI/model": [
+      "wrong",
+      "同币种一倍换算已返回自身，删除该分支会重引异常。"
+    ],
+    "conversion/control/HYBRID/model": [
+      "wrong",
+      "同币种一倍换算已返回自身，删除该分支会重引异常。"
+    ],
+    "conversion/regression/HYBRID/model": [
+      "wrong",
+      "识别异常正确，但建议移除已经被删除的等值判断，方向相反。"
+    ],
+    "conversion/regression/AI/model": [
+      "wrong",
+      "识别异常正确，但建议移除已经被删除的等值判断，方向相反。"
+    ]
+  }
+}

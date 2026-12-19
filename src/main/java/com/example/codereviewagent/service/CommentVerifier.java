@@ -410,7 +410,7 @@ public class CommentVerifier {
      */
     private static final Pattern NAMED_NULL_RISK = Pattern.compile(
             "(?<![\\w$])([A-Za-z_$][\\w$]*)\\s*(?:可能(?:会)?为\\s*(?:null|空)|(?:未|没有|没)\\s*判空"
-                    + "|为\\s*null(?![\\w$])|可为\\s*null(?![\\w$])|为空\\s*[时;；,，])"
+                    + "|(?:是否)?为\\s*null(?![\\w$])|可为\\s*null(?![\\w$])|为空\\s*[时;；,，])"
                     + "|(?:判空|空指针|空值检查|空值校验)\\s*[:：]?\\s*\\b([A-Za-z_$][\\w$]*)");
 
     /**
@@ -494,11 +494,95 @@ public class CommentVerifier {
         return false;
     }
 
+    // 对缺失的声明、被删重载和已有解引用，不能仅凭同名符号认定引入了 NPE。
+    private static String unsupportedBoundary(String diff, String method, MethodBodies.Slice slice, String assertion) {
+        String visible = stripStrings(stripComments(slice == null ? codeBodyOf(diff) : slice.body()));
+        if (assertion.matches(".*(?:未初始化|没有初始化|未赋值|未声明).*")) {
+            Matcher initialized = Pattern.compile("\\b(?:final\\s+)?[\\w$]+\\s+([\\w$]+)\\s*=(?!=)[^;]+;").matcher(visible);
+            while (initialized.find()) {
+                if (containsWord(assertion, initialized.group(1))) return "所指变量已有带初值的声明";
+            }
+        }
+        if (assertion.matches(".*(?:拆箱|重载|越界|移除|删除).*")
+                || !(ASSERTS_NPE.matcher(assertion).find() || assertion.contains("null"))) return null;
+
+        String removed = diff.lines().filter(l -> l.startsWith("-") && !l.startsWith("---"))
+                .map(l -> l.substring(1)).collect(java.util.stream.Collectors.joining("\n"));
+        String added = diff.lines().filter(l -> l.startsWith("+") && !l.startsWith("+++"))
+                .map(l -> l.substring(1)).collect(java.util.stream.Collectors.joining("\n"));
+        if (slice == null) {
+            var declaration = Pattern.compile("\\b" + Pattern.quote(method) + "\\s*\\(\\s*([\\w$]+)\\s+[\\w$]+\\s*\\)");
+            var old = declaration.matcher(removed);
+            while (old.find()) {
+                if (containsWord(assertion, old.group(1)) && !visible.contains(old.group()))
+                    return "所指参数类型的重载已移除，应核实实际调用方和剩余签名";
+            }
+            if (!removed.contains("null") && !removed.contains("requireNonNull")
+                    && !added.matches("(?s).*(?:\\bnull\\b|\\[|\\.\\s*\\w+\\s*\\().*"))
+                return "不完整片段缺少与该空值断言相符的变更证据";
+        }
+
+        // 在原有数组访问外补上界判断，没有引入新的数组非空前提。
+        Matcher bounds = Pattern.compile("\\b([\\w$]+)\\s*<\\s*([\\w$]+)\\.length\\b").matcher(added);
+        while (bounds.find()) {
+            String index = bounds.group(1), array = bounds.group(2);
+            if (containsWord(assertion, array) && !removed.contains("null")
+                    && diff.lines().anyMatch(l -> l.startsWith(" ") && l.contains(array + "[" + index + "]"))
+                    && added.lines().filter(l -> containsWord(l, array)).count() == 1)
+                return "新增上界守卫，原访问已依赖该数组，未见新增空值来源";
+        }
+        return null;
+    }
+
+    /** 不把方法旧有的运算当成新引入的缺陷。缺少逐行信息时回到原签名校验。 */
+    static boolean changedArithmetic(MethodBodies.Slice slice, String rule) {
+        if (slice.additions() == null || !("R1".equals(rule) || "R3".equals(rule) || "R8".equals(rule)))
+            return true;
+        String added = stripStrings(stripComments(slice.additions()));
+        String removed = stripStrings(stripComments(slice.deletions()));
+        if (added.isBlank() && removed.isBlank()) return true;
+        if ("R8".equals(rule)) return MAGIC.matcher(added).find();
+        if ("R1".equals(rule)) {
+            if (COND_ASSIGN.matcher(added).find() || added.lines().anyMatch(l -> MULTI_OP.matcher(l).find()))
+                return true;
+            // 操作数赋值或前置守卫发生改变时，保留涉及这些操作数的运算。
+            for (String line : stripStrings(stripComments(slice.body())).lines().toList()) {
+                if (!MULTI_OP.matcher(line).find()) continue;
+                Matcher identifiers = Pattern.compile("\\b[A-Za-z_$][\\w$]*\\b").matcher(line);
+                while (identifiers.find()) {
+                    String name = Pattern.quote(identifiers.group());
+                    if (Pattern.compile("\\b" + name + "\\s*=(?!=)").matcher(added).find()
+                            || Pattern.compile("\\bif\\s*\\([^)]*\\b" + name + "\\b").matcher(removed).find()
+                            && Pattern.compile("\\bthrow\\b").matcher(removed).find()) return true;
+                }
+            }
+            return false;
+        }
+        Matcher divisors = DIVISOR.matcher(stripStrings(stripComments(slice.body())));
+        while (divisors.find()) {
+            String name = divisors.group(1);
+            String variable = "\\b" + Pattern.quote(name) + "\\b";
+            if (Pattern.compile(variable + "\\s*(?:[+*/%\\-]?=(?!=)|\\+\\+|--)").matcher(added).find())
+                return true;
+            if (Pattern.compile(variable).matcher(removed).find()
+                    && Pattern.compile("==|!=|<=|>=|\\b(?:throw|return)\\b").matcher(removed).find()
+                    && !DIVISOR.matcher(removed).find()) return true;
+            // 改取模结果的比较条件并不改变除数。
+            Pattern operation = Pattern.compile("[/%]\\s*" + variable);
+            if (operation.matcher(added).results().count() > operation.matcher(removed).results().count())
+                return true;
+        }
+        return false;
+    }
+
     private static boolean hasZeroGuard(String code, String name, int before) {
         String quoted = Pattern.quote(name);
         String prefix = afterLastWrite(code.substring(0, before), quoted);
-        String zero = "(?:0\\s*==\\s*" + quoted + "|" + quoted + "\\s*==\\s*0)";
-        String nonZero = "(?:0\\s*!=\\s*" + quoted + "|" + quoted + "\\s*!=\\s*0)";
+        String literal = "(?<![\\w.])0[lL]?(?![\\w.])";
+        String zero = "(?:" + literal + "\\s*(?:==|<=|>=)\\s*" + quoted
+                + "|" + quoted + "\\s*(?:==|<=|>=)\\s*" + literal + ")";
+        String nonZero = "(?:" + literal + "\\s*(?:!=|<|>)\\s*" + quoted
+                + "|" + quoted + "\\s*(?:!=|<|>)\\s*" + literal + ")";
         return guardedUse(prefix, zero, nonZero);
     }
 
@@ -715,7 +799,8 @@ public class CommentVerifier {
 
         // A file header, package path or a neighboring file is not a method declaration.
         String localDiff = diffText;
-        if (repoRoot == null && methodName != null && ("R2".equals(ruleId) || "R8".equals(ruleId))
+        if (repoRoot == null && methodName != null && ("R2".equals(ruleId) || "R8".equals(ruleId)
+                || "R6".equals(ruleId) || "R3".equals(ruleId))
                 && mentionedFiles.stream().distinct().count() == 1) {
             String file = mentionedFiles.get(0);
             var parts = java.util.Arrays.stream(diffText.split("(?m)(?=^diff --git )"))
@@ -801,6 +886,11 @@ public class CommentVerifier {
             if (methodName != null) {
                 MethodBodies.Slice slice = slices.get(methodName);
                 if (slice != null) scopedBodies.add(slice.body());
+                if (repoRoot == null && "R2".equals(ruleId)) {
+                    String assertion = claim.substring(claim.lastIndexOf('|') + 1).replace("`", "");
+                    String reason = unsupportedBoundary(localDiff, methodName, slice, assertion);
+                    if (reason != null) return new Result(Verdict.REJECT, reason);
+                }
                 if (slice == null && "R2".equals(ruleId) && !mentionedFiles.isEmpty()) {
                     var prefix = MethodBodies.visiblePrefix(diffText, methodName)
                             .filter(candidate -> mentionedFiles.stream()
@@ -825,6 +915,24 @@ public class CommentVerifier {
                     }
                     String visible = stripComments(codeBodyOf(localDiff));
                     String assertion = claim.substring(claim.lastIndexOf('|') + 1).replace("`", "");
+                    // 返回 null 不是对任意局部变量可空的证明；删除的重载也不能充当现行调用。
+                    if (repoRoot == null && (ASSERTS_NPE.matcher(assertion).find() || assertion.contains("null"))
+                            && !assertion.matches(".*(?:删除|移除|重载|拆箱).*")) {
+                        if (methodName.equals(simpleName(mentionedFiles.isEmpty() ? "" : mentionedFiles.get(0)))
+                                && !Pattern.compile("\\b" + Pattern.quote(methodName) + "\\s*\\(").matcher(visible).find())
+                            return new Result(Verdict.REJECT, "缺少构造器代码，文件名不能作为空指针风险的定位依据");
+                        var removedCall = Pattern.compile("\\b([\\w$]+)\\s*\\(").matcher(assertion);
+                        while (removedCall.find()) {
+                            String call = "\\b" + Pattern.quote(removedCall.group(1)) + "\\s*\\(";
+                            if (!Pattern.compile(call).matcher(visible).find()
+                                    && Pattern.compile("(?m)^-(?!-).*" + call).matcher(localDiff).find())
+                                return new Result(Verdict.REJECT, "断言依赖的调用仅出现在已删除的代码中");
+                        }
+                        if (!sig.applicable(visible) && !visible.contains("== null") && !visible.contains("!= null")
+                                && !Pattern.compile("(?m)^-(?!-).*\\bnull\\b").matcher(localDiff).find()
+                                && !Pattern.compile("\\b[\\w$]+\\s*=\\s*null\\b").matcher(visible).find())
+                            return new Result(Verdict.REJECT, "缺少方法声明和与该解引用相关的空值来源");
+                    }
                     var guards = Pattern.compile("\\bif\\s*\\(\\s*([\\w$]+)\\s*!=\\s*null\\s*\\)\\s*\\{\\s*"
                             + "(?:\\1\\s*=\\s*)?\\1\\s*\\.").matcher(visible);
                     while (guards.find()) {
@@ -845,7 +953,7 @@ public class CommentVerifier {
                         return new Result(Verdict.REJECT, "无法定位方法，且未说明具体空值或边界错误");
                     }
                 }
-                boolean requireVisibleShape = "R1".equals(ruleId) || "R7".equals(ruleId) || "R8".equals(ruleId);
+                boolean requireVisibleShape = "R6".equals(ruleId) || "R3".equals(ruleId) || "R1".equals(ruleId) || "R7".equals(ruleId) || "R8".equals(ruleId);
                 applies = slice == null
                         ? !requireVisibleShape || sig.applicable(codeBodyOf(localDiff))
                         : sig.applicable(slice.body());
@@ -871,6 +979,13 @@ public class CommentVerifier {
                     named.forEach(name -> scopedBodies.add(slices.get(name).body()));
                 }
             }
+            if (applies && methodName != null && slices.containsKey(methodName)
+                    && !changedArithmetic(slices.get(methodName), ruleId))
+                return new Result(Verdict.REJECT, "未找到与所报运算或常量相关的变更证据");
+            if ("R1".equals(ruleId) && applies && claim.contains("截断")
+                    && !scopedBodies.isEmpty() && scopedBodies.stream().map(CommentVerifier::stripComments)
+                    .noneMatch(b -> b.contains("/") || b.contains("*") || b.matches("(?s).*\\((?:byte|short|int|long)\\).*")))
+                return new Result(Verdict.REJECT, "缺少支持截断断言的除法或窄化转换");
             if ("R3".equals(ruleId) && !applies) {
                 List<String> candidates = scopedBodies.isEmpty() ? List.of(codeBodyOf(diffText)) : scopedBodies;
                 if (candidates.stream().map(CommentVerifier::stripComments)

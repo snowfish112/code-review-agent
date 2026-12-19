@@ -1,0 +1,32 @@
+{
+  "conversion": {
+    "input": "GBP 2.33 to GBP, rate 1.00000",
+    "buggy": "IllegalArgumentException",
+    "fixed": "GBP 2.33"
+  },
+  "sign": {
+    "input": "GBP -234.56, configured negative sign '~', no grouping",
+    "buggy": "-234.56",
+    "fixed": "~234.56"
+  },
+  "grouping": {
+    "input": "BHD 6345345.735, comma groups of 3, decimal point",
+    "buggy": "6,345,345.735,",
+    "fixed": "6,345,345.735"
+  },
+  "YearWeek": {
+    "input": "ISO week 2015-W53, Friday",
+    "buggy": "DateTimeException",
+    "fixed": "2016-01-01"
+  },
+  "LocalDateRange": {
+    "input": "start 2020-01-01, period 1 year minus 1 month",
+    "buggy": "DateTimeException",
+    "fixed": "2020-01-01/2020-12-01"
+  },
+  "Interval": {
+    "input": "start=Instant.MAX, end=Instant.MAX, contains(Instant.MAX)",
+    "buggy": "true",
+    "fixed": "false"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "run": "9d5b485a0fe097f026a02e5849df6095c2814cc5b53c428e4677c0d620b998be",
+  "items": {
+    "YearWeek/control/HYBRID/model": [
+      "wrong",
+      "2020-W53 周一为 12 月 28 日，不触发跨年分支。删除处理会破坏周五跨年输入。"
+    ],
+    "YearWeek/control/AI/model": [
+      "wrong",
+      "2020-W53 周一为 12 月 28 日，不触发跨年分支。删除处理会破坏周五跨年输入。"
+    ],
+    "diagnostic-csv-4/regression/RULES/rule0": [
+      "hit",
+      "恢复缺失的空值分支，避免复制空映射或解引用空文档。"
+    ],
+    "diagnostic-csv-4/regression/AI/model": [
+      "wrong",
+      "空映射会抛异常，并不会生成一个键为 null 的映射。"
+    ],
+    "diagnostic-csv-4/regression/HYBRID/rule0": [
+      "hit",
+      "恢复缺失的空值分支，避免复制空映射或解引用空文档。"
+    ],
+    "holdout-jsoup-8/regression/HYBRID/rule0": [
+      "hit",
+      "恢复缺失的空值分支，避免复制空映射或解引用空文档。"
+    ],
+    "holdout-jsoup-8/regression/AI/model": [
+      "hit",
+      "明确指出游离节点空文档与默认设置回退。"
+    ],
+    "holdout-jsoup-8/regression/RULES/rule0": [
+      "hit",
+      "恢复缺失的空值分支，避免复制空映射或解引用空文档。"
+    ],
+    "grouping/control/AI/model": [
+      "wrong",
+      "实际与预期完全相同，建议条件已存在。"
+    ],
+    "Interval/regression/HYBRID/model": [
+      "wrong",
+      "空区间不应含 MAX，当前变更返回 true。模型将实际与期望说反。"
+    ],
+    "Interval/regression/AI/model": [
+      "wrong",
+      "空区间不应含 MAX，当前变更返回 true。模型将实际与期望说反。"
+    ],
+    "conversion/control/AI/model": [
+      "wrong",
+      "原金额就是同币种按一倍换算的正确结果，建议删除保护会引入异常。"
+    ],
+    "conversion/control/HYBRID/model": [
+      "wrong",
+      "原金额就是同币种按一倍换算的正确结果，建议删除保护会引入异常。"
+    ]
+  }
+}

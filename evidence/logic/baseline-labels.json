@@ -1,0 +1,101 @@
+{
+  "run": "01a83f154fd05146362dfa0bf4479070e05dbf65c96fabca251ad6713470af49",
+  "items": {
+    "diagnostic-csv-4/regression/RULES/rule0": [
+      "hit",
+      "恢复缺失的空值分支，避免复制空映射或解引用空文档。"
+    ],
+    "diagnostic-csv-4/regression/AI/model": [
+      "wrong",
+      "空映射传入复制构造器会抛异常，无法正常返回副本。"
+    ],
+    "diagnostic-csv-4/regression/HYBRID/rule0": [
+      "hit",
+      "恢复缺失的空值分支，避免复制空映射或解引用空文档。"
+    ],
+    "diagnostic-csv-4/regression/HYBRID/model": [
+      "wrong",
+      "复制构造器仍在执行，非空输入不会失去防御性复制。"
+    ],
+    "sign/regression/HYBRID/model": [
+      "wrong",
+      "不存在将负号移到末尾的路径，所举输入无法支持结论。"
+    ],
+    "sign/regression/AI/model": [
+      "wrong",
+      "不存在将负号移到末尾的路径，所举输入无法支持结论。"
+    ],
+    "sign/control/AI/model": [
+      "wrong",
+      "负号处理修复与取消分组无关，建议移除符号处理会引入回归。"
+    ],
+    "sign/control/HYBRID/model": [
+      "wrong",
+      "负号处理修复与取消分组无关，建议移除符号处理会引入回归。"
+    ],
+    "holdout-jsoup-8/control/HYBRID/model": [
+      "wrong",
+      "示例实际与预期一致，建议移除回退会引入空指针。"
+    ],
+    "holdout-jsoup-8/control/AI/model": [
+      "wrong",
+      "示例实际与预期一致，建议移除回退会引入空指针。"
+    ],
+    "grouping/regression/AI/model": [
+      "wrong",
+      "预期分组不符合固定分组长度，未说明能触发缺陷的分组参数。"
+    ],
+    "grouping/regression/HYBRID/model": [
+      "wrong",
+      "预期分组不符合固定分组长度，未说明能触发缺陷的分组参数。"
+    ],
+    "diagnostic-csv-4/control/HYBRID/model": [
+      "wrong",
+      "空映射时三元表达式已返回 null。"
+    ],
+    "diagnostic-csv-4/control/AI/model": [
+      "wrong",
+      "空映射时三元表达式已返回 null。"
+    ],
+    "holdout-jsoup-8/regression/RULES/rule0": [
+      "hit",
+      "恢复缺失的空值分支，避免复制空映射或解引用空文档。"
+    ],
+    "holdout-jsoup-8/regression/AI/model": [
+      "hit",
+      "准确指出游离节点缺少所属文档导致空指针，并建议默认设置。"
+    ],
+    "holdout-jsoup-8/regression/HYBRID/rule0": [
+      "hit",
+      "恢复缺失的空值分支，避免复制空映射或解引用空文档。"
+    ],
+    "holdout-jsoup-8/regression/HYBRID/model": [
+      "hit",
+      "准确指出游离节点缺少所属文档导致空指针，并建议默认设置。"
+    ],
+    "grouping/control/HYBRID/model": [
+      "wrong",
+      "分组反例不成立，修改分组条件会破坏已有格式。"
+    ],
+    "grouping/control/AI/model": [
+      "wrong",
+      "分组反例不成立，修改分组条件会破坏已有格式。"
+    ],
+    "conversion/control/AI/model": [
+      "wrong",
+      "实际和预期一致，移除等值换算判断会重引异常。"
+    ],
+    "conversion/control/HYBRID/model": [
+      "wrong",
+      "实际和预期一致，移除等值换算判断会重引异常。"
+    ],
+    "conversion/regression/HYBRID/model": [
+      "wrong",
+      "删掉同币种整个分支会错误放行非一汇率。"
+    ],
+    "conversion/regression/AI/model": [
+      "wrong",
+      "建议删除的等值判断已不存在，应恢复该判断。"
+    ]
+  }
+}

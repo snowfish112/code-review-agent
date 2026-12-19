@@ -35,7 +35,12 @@ final class MethodBodies {
     }
 
     /** 一个方法的切片：所属文件 + 方法体代码。补问上下文靠它俩拼装。 */
-    record Slice(String file, String body, List<String> removedChecks) {
+    // 文件补全的切片没有逐行差异信息，保留原有方法级判断。
+    record Slice(String file, String body, List<String> removedChecks, String additions, String deletions) {
+        Slice(String file, String body, List<String> removedChecks) {
+            this(file, body, removedChecks, null, null);
+        }
+
         Slice(String file, String body) {
             this(file, body, List.of());
         }
@@ -128,6 +133,7 @@ final class MethodBodies {
         boolean opened = false;     // 已见到方法体的左花括号
         StringBuilder buf = null;
         List<String> removedChecks = new ArrayList<>();
+        StringBuilder added = new StringBuilder(), removed = new StringBuilder();
 
         for (String raw : diffText.split("\\R")) {
             if (raw.startsWith("diff --git ") || (prefixes != null && raw.startsWith("@@"))) {
@@ -144,8 +150,10 @@ final class MethodBodies {
             if (raw.startsWith("-")) {
                 String deleted = stripPrefix(raw);
                 if (cur != null && !isComment(deleted)) {
+                    removed.append(deleted).append('\n');
                     String check = CommentVerifier.stripStrings(deleted);
-                    if (BoundaryRegression.nullSubject(check) != null || BoundaryRegression.boundsCheck(check).isPresent()) {
+                    if (BoundaryRegression.nullSubject(check) != null || BoundaryRegression.boundsCheck(check).isPresent()
+                            || check.matches("\\s*if\\s*\\(\\s*[\\w$]+\\.isEmpty\\(\\)\\s*\\).*")) {
                         removedChecks.add(check);
                     }
                 }
@@ -159,12 +167,15 @@ final class MethodBodies {
                 if (!m.matches() || CONTROL.contains(m.group(1))) continue;
                 cur = m.group(1);
                 removedChecks.clear();
+                added.setLength(0);
+                removed.setLength(0);
                 depth = 0;
                 lines = 0;
                 opened = false;
                 buf = new StringBuilder();
             }
 
+            if (raw.startsWith("+")) added.append(code).append('\n');
             buf.append(code).append('\n');
             lines++;
             // 括号计数要去掉字符串内容：SQL 里的 '{' 会把深度算歪，方法就永远闭不上
@@ -173,7 +184,8 @@ final class MethodBodies {
             if (!opened && bare.indexOf('{') >= 0) opened = true;
 
             if (opened && depth <= 0) {
-                if (bodies.putIfAbsent(cur, new Slice(currentFile, buf.toString(), List.copyOf(removedChecks))) != null) ambiguous.add(cur);
+                if (bodies.putIfAbsent(cur, new Slice(currentFile, buf.toString(), List.copyOf(removedChecks),
+                        added.toString(), removed.toString())) != null) ambiguous.add(cur);
                 cur = null;
                 buf = null;
             } else if (!opened && lines >= MAX_SIGNATURE_LINES) {

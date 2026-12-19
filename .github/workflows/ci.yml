@@ -32,3 +32,6 @@ jobs:
         run: |
           python3 -B compare.py > "$RUNNER_TEMP/computed.json"
           python3 -c 'import json, sys; assert json.load(open(sys.argv[1])) == json.load(open("comparison.json"))' "$RUNNER_TEMP/computed.json"
+
+      - name: 核对业务评审三组消融数据与逐条判定
+        run: python3 -B scripts/score_logic.py > "$RUNNER_TEMP/logic-summary.json"
